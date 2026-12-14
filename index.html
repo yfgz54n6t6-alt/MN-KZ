@@ -9616,9 +9616,9 @@ function lvResult(R){const by={};LV_SECS.forEach(([k])=>by[k]={n:0,s:0});const w
 function lvSend(sub,body){const to='nlmmongolia@nlm.no';const E=encodeURIComponent;const close=()=>ov.remove();const msg=el('div',{class:'muted small',style:'min-height:18px'});const open=u=>{window.open(u,'_blank','noopener')};
   const ov=el('div',{class:'sugov',onclick:e=>{if(e.target===ov)close()}},el('div',{class:'sugbox'},
     el('div',{class:'row'},el('h2',{style:'margin:0'},'📧 Send my result'),el('span',{class:'spacer'}),el('button',{class:'btn ghost small',onclick:close},'✕')),
-    el('p',{class:'muted small'},'The result goes to '+to+'. Choose how to send it, then press Send in your e-mail.'),
+    el('p',{class:'muted small'},W3F_KEY?'The result goes to '+to+'.':'The result goes to '+to+'. Choose how to send it, then press Send in your e-mail.'),w3fBtn(sub,()=>body,null,msg,close),
     el('pre',{class:'small',style:'white-space:pre-wrap;max-height:180px;overflow:auto;background:#f6f6f2;border-radius:8px;padding:8px'},body),
-    el('div',{class:'sugbtns'},
+    W3F_KEY?el('p',{class:'small muted',style:'margin:6px 0'},'Or send it with:'):null,el('div',{class:'sugbtns'},
       el('button',{class:'btn',onclick:()=>{location.href='mailto:'+to+'?subject='+E(sub)+'&body='+E(body)}},'📧 My e-mail app'),
       el('button',{class:'btn ghost',onclick:()=>open('https://mail.google.com/mail/?view=cm&fs=1&to='+E(to)+'&su='+E(sub)+'&body='+E(body))},'Gmail'),
       el('button',{class:'btn ghost',onclick:()=>open('https://outlook.live.com/mail/0/deeplink/compose?to='+E(to)+'&subject='+E(sub)+'&body='+E(body))},'Outlook / Hotmail'),
@@ -10098,6 +10098,12 @@ function pageWhere(){const v=S.view;try{if(v==='lesson'){const l=LBYID[S.lesson]
   if(v==='run'&&S.run)return 'Exercise: '+S.run.title+' · task '+(S.run.i+1);if(v==='fcsession'&&S.fc)return 'Flashcards: '+S.fc.title;
   if(v==='kidtheme')return 'Kids: '+S.ktheme;if(v==='ltext')return 'Text: '+S.lesson}catch(e){}return v||'home'}
 function itemText(it){if(!it)return'';if(it.s)return it.s[0]+' = '+it.s[1];if(it.w)return it.w[0]+' = '+it.w[1];if(it.type==='mc')return it.q+' → '+it.o[it.a];if(it.pairs)return it.pairs.map(p=>p[0]+' = '+p[1]).join('; ');return''}
+/* one-tap sending (Web3Forms – the key is meant to be public; it only lets the app send to nlmmongolia@nlm.no) */
+const W3F_KEY='';
+async function w3fSend(sub,text,name){if(!W3F_KEY)return false;try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:W3F_KEY,subject:sub,from_name:'MN-KZ app'+(name?' – '+name:''),name:name||'–',message:text})});const j=await r.json().catch(()=>({}));return !!(r.ok&&j.success)}catch(e){return false}}
+function w3fBtn(sub,getBody,getName,msg,onOk){if(!W3F_KEY)return null;const b=el('button',{class:'btn green big',style:'width:100%;margin-bottom:8px'},'📨 Send');
+  b.onclick=async()=>{b.disabled=true;b.textContent='Sending …';const ok=await w3fSend(sub,getBody(),getName?getName():'');
+    if(ok){b.textContent='✓ Sent – thank you!';msg.textContent='';onOk&&setTimeout(onOk,1500)}else{b.disabled=false;b.textContent='📨 Send';msg.textContent='Sending did not work (no internet?). Try again, or use one of the other ways below.'}};return b}
 function suggestHref(where,txt){const L=LANG==='kz'?'Kazakh':'Mongolian';const sub=('[MN-KZ app] Suggestion · '+L+' · '+where).slice(0,140);
   const body='Where in the app: '+where+'\nText now: '+(txt||'–')+'\n\nMy suggestion (what should it say, and why?):\n\n\n\nMy name (optional):\n';
   return 'mailto:nlmmongolia@nlm.no?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body)}
@@ -10110,7 +10116,8 @@ function openSuggest(where,txt){const L=LANG==='kz'?'Kazakh':'Mongolian';const t
   const ov=el('div',{class:'sugov',onclick:e=>{if(e.target===ov)close()}},el('div',{class:'sugbox'},
     el('div',{class:'row'},el('h2',{style:'margin:0'},'✏️ Suggest a change'),el('span',{class:'spacer'}),el('button',{class:'btn ghost small',onclick:close},'✕')),
     el('p',{class:'muted small'},'Where: '+where+(txt?' · Now: «'+txt+'»':'')),ta,nm,
-    el('p',{class:'small',style:'margin:10px 0 6px;font-weight:700'},'Send it with:'),
+    W3F_KEY?el('div',{style:'margin-top:10px'},w3fBtn(sub,body,()=>nm.value.trim(),msg,close)):null,
+    el('p',{class:'small',style:'margin:10px 0 6px;font-weight:700'},W3F_KEY?'Or send it with:':'Send it with:'),
     el('div',{class:'sugbtns'},
       el('button',{class:'btn',onclick:()=>{location.href='mailto:'+to+'?subject='+E(sub)+'&body='+E(body())}},'📧 My e-mail app'),
       el('button',{class:'btn ghost',onclick:()=>open('https://mail.google.com/mail/?view=cm&fs=1&to='+E(to)+'&su='+E(sub)+'&body='+E(body()))},'Gmail'),
@@ -10237,6 +10244,9 @@ async function revExport(all){const r=revState();const recs=await recAll();const
   files.unshift({name:'corrections.json',data:enc.encode(JSON.stringify(j,null,1))});
   const txt=[L+' – corrections from '+(r.name||'reviewer')+' – '+new Date().toLocaleDateString(),'Checked as correct: '+okN,'',...fixes.map((f,i)=>(i+1)+'. '+f.where+'\n   NOW: '+f.text+(f.en?' = '+f.en:'')+'\n   FIX: '+f.fix+(f.fixEn?' = '+f.fixEn:'')+(f.note?'\n   NOTE: '+f.note:'')),'','Recordings: '+audio.length,...audio.map(a=>'   '+a.file+'  '+a.text)].join('\n');
   files.splice(1,0,{name:'corrections.txt',data:enc.encode(txt)});
+  if(W3F_KEY&&fx.length){const ok=await w3fSend('[MN-KZ app] Review · '+L+' · '+(r.name||'reviewer')+' · '+fx.length+' corrections',txt+'\n\n--- data ---\n'+JSON.stringify({lang:LANG,reviewer:r.name||'',fixes}),r.name||'');
+    if(ok){fx.forEach(([k,v])=>v.x=1);revSave(r);if(!rs.length){render();return alert('✓ Sent! '+fx.length+' correction'+(fx.length>1?'s':'')+' went straight to Jostein. Thank you!')}
+      alert('✓ Your '+fx.length+' correction'+(fx.length>1?'s were':' was')+' sent. The '+rs.length+' recording'+(rs.length>1?'s':'')+' must be sent as a file: on the next screen, choose WhatsApp, Telegram or e-mail and send it to Jostein.')}}
   const fn='MN-KZ-review-'+LANG+'-'+(r.name||'reviewer').replace(/[^\w\-]+/g,'_')+'-'+new Date().toISOString().slice(0,10)+'.zip';const blob=makeZip(files);const file=new File([blob],fn,{type:'application/zip'});
   let shared=false;try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:fn,text:'[MN-KZ app] Review '+L+' – please send to nlmmongolia@nlm.no'});shared=true}}catch(e){if(e&&e.name==='AbortError')return}
   if(!shared){let dl=null;try{if(window.claude&&typeof window.claude.use==='function')dl=await window.claude.use('downloads')}catch(e){}
