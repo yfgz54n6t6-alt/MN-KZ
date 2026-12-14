@@ -10099,7 +10099,7 @@ function pageWhere(){const v=S.view;try{if(v==='lesson'){const l=LBYID[S.lesson]
   if(v==='kidtheme')return 'Kids: '+S.ktheme;if(v==='ltext')return 'Text: '+S.lesson}catch(e){}return v||'home'}
 function itemText(it){if(!it)return'';if(it.s)return it.s[0]+' = '+it.s[1];if(it.w)return it.w[0]+' = '+it.w[1];if(it.type==='mc')return it.q+' → '+it.o[it.a];if(it.pairs)return it.pairs.map(p=>p[0]+' = '+p[1]).join('; ');return''}
 /* one-tap sending (Web3Forms – the key is meant to be public; it only lets the app send to nlmmongolia@nlm.no) */
-const W3F_KEY='';
+const W3F_KEY='9f78b361-e947-4bec-b42c-4a75698d2ccd';
 async function w3fSend(sub,text,name){if(!W3F_KEY)return false;try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:W3F_KEY,subject:sub,from_name:'MN-KZ app'+(name?' – '+name:''),name:name||'–',message:text})});const j=await r.json().catch(()=>({}));return !!(r.ok&&j.success)}catch(e){return false}}
 function w3fBtn(sub,getBody,getName,msg,onOk){if(!W3F_KEY)return null;const b=el('button',{class:'btn green big',style:'width:100%;margin-bottom:8px'},'📨 Send');
   b.onclick=async()=>{b.disabled=true;b.textContent='Sending …';const ok=await w3fSend(sub,getBody(),getName?getName():'');
