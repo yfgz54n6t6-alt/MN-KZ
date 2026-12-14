@@ -8574,7 +8574,7 @@ const NAMES=['Болд','Бат','Сараа','Дулмаа','Баярхүү','�
 const TXT={en:{stop:'← Stop',next:'Next →',results:'See results →',build:'🧩 Build the sentence',ph:'Click or drag the words here…',clear:'Clear',show:'Show answer',check:'Check',ok1:OKW+' Correct on the first try.',ok:OKW+' Correct.',wrongN:n=>`Not quite – ${n} word${n>1?'s are':' is'} in the wrong place (red).`,revealed:'Here is the right order. Read it aloud once!',match:'🔗 Match the pairs',matchHelp:'Click a word, then its English meaning.',mdone:m=>m?`Done! ${m} mistake${m>1?'s':''}.`:'Perfect! No mistakes.',notpair:'Not a pair – try again.',pairs:(a,b)=>`${a} / ${b} pairs`,mc:'📝 Choose the right answer',mcok:OKW+' Correct.',mcbad:'Not quite – the green one is right.',ex:'Гайхалтай! Excellent!',wd:'Сайн байна! Well done!',kp:'Keep practising!',score:'Score',back:'← Back',again:'Try again',answer:'Answer: ',matching:n=>`Matching: ${n} pairs`,flipc:'Click to flip',fshow:'Show answer',fno:'✗ Don’t remember',fmid:'〰 Know vaguely',fyes:'✓ Know well',fdone:'Session done!',fsum:(k,a,v)=>`You knew ${k} card${k===1?'':'s'} well${v?`, ${v} vaguely`:''}. ${a?`${a} you didn’t remember – they come back in a later session, not now.`:''}`,native:'English',level:'level',fnew:'new',keys:'Keyboard: Space = flip · 1 / ← don’t remember · 2 / ↓ vaguely · 3 / → know well',nothing:'Nothing to review right now – great job! Come back later.'},
  no:{stop:'← Stopp',next:'Neste →',results:'Se resultatet →',build:'🧩 Bygg setningen',ph:'Trykk eller dra ordene hit …',clear:'Tøm',show:'Vis svaret',check:'Sjekk',ok1:OKW+' Riktig på første forsøk! 🎉',ok:OKW+' Riktig! 👍',wrongN:n=>`Nesten! ${n} ord står på feil plass (rødt).`,revealed:'Her er riktig rekkefølge. Les setningen høyt!',match:'🔗 Finn parene',matchHelp:'Trykk på et '+(LANG==='kz'?'kasakhisk':'mongolsk')+' ord, og så på det som hører sammen med det.',mdone:m=>m?`Ferdig! ${m} feil.`:'Perfekt! Ingen feil! 🌟',notpair:'Det passer ikke – prøv igjen.',pairs:(a,b)=>`${a} av ${b} par`,mc:'📝 Velg riktig svar',mcok:OKW+' Riktig! 🎉',mcbad:'Nesten – den grønne er riktig.',ex:'Гайхалтай! Kjempebra! 🎉',wd:'Сайн байна! Bra jobba! 👏',kp:'Øv litt til, så går det! 💪',score:'Poeng',back:'← Tilbake',again:'Prøv igjen',answer:'Svar: ',matching:n=>`Koble par: ${n} par`,flipc:'Trykk for å snu',fshow:'Snu kortet',fno:'✗ Husker ikke',fmid:'〰 Kan litt',fyes:'✓ Kan godt',fdone:'Ferdig! 🎉',fsum:(k,a,v)=>`Du kunne ${k} kort godt${v?`, ${v} litt`:''}. ${a?`${a} husket du ikke – de kommer igjen en annen gang.`:''}`,native:'Norsk',level:'nivå',fnew:'nytt',keys:'Tastatur: mellomrom = snu · 1 / ← husker ikke · 2 / ↓ kan litt · 3 / → kan godt',nothing:'Ingen kort å øve på nå!',find:'🖼️ Finn bildet',findHelp:'Hvilket bilde passer til ordet?',name:'🗣️ Hva heter det på '+(LANG==='kz'?'kasakhisk':'mongolsk')+'?',picok:OKW+' Riktig! 🎉',picbad:'Nesten – den grønne er riktig.'}};
 function curLang(){return (S.view==='fcsession'?(S.fc&&S.fc.lang):(S.run&&S.run.lang))||'en'}
-function tr(k,...a){const L=TXT[curLang()]||TXT.en;let v=L[k];if(v==null)v=TXT.en[k];return typeof v==='function'?v(...a):v}
+function tr(k,...a){const L=TXT[curLang()]||TXT.en;let v=L[k];if(v==null)v=TXT.en[k];v=typeof v==='function'?v(...a):v;if(LANG==='kz'&&typeof v==='string')v=v.replace('Гайхалтай!','Керемет!').replace('Сайн байна!','Жарайсың!');return v}
 const SCENES=['#e3ecf8','#fbf0d4','#e2f3e7','#f6e3ef','#e6e2f8','#fde7d9'];
 function el(tag,attrs,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(v==null||v===false||(k==='disabled'&&!v))continue;if(k==='class')e.className=v;else if(k==='style')e.style.cssText=v;else if(k==='html')e.innerHTML=v;else if(k==='value')e.value=v;else if(k.startsWith('on')&&typeof v==='function')e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}for(const c of kids.flat(Infinity)){if(c==null||c===false)continue;e.append(c instanceof Node?c:document.createTextNode(String(c)))}return e}
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2800)}
@@ -9527,7 +9527,7 @@ function viewRunDone(){const R=S.run;const total=R.items.length;const sum=R.resu
   const stars=pct>=90?3:pct>=65?2:pct>0?1:0;
   const kinds={order:'🧩',match:'🔗',mc:'📝',pic:'🖼️',write:'⌨️',err:'🔎',fill:'✏️'};
   return el('div',{class:'exwrap finish'},el('h1',{},pct>=90?tr('ex'):pct>=65?tr('wd'):tr('kp')),
-    el('div',{class:'stars'},'★'.repeat(stars)+'☆'.repeat(3-stars)),el('p',{class:'lead',style:'margin:0 auto'},`${tr('score')}: ${pct}%`),R.speed?tySpeed(R):null,R.placement?placeResult(R):null,
+    el('div',{class:'stars'},'★'.repeat(stars)+'☆'.repeat(3-stars)),el('p',{class:'lead',style:'margin:0 auto'},`${tr('score')}: ${pct}%`),R.speed?tySpeed(R):null,R.placement?placeResult(R):null,R.lvl?lvResult(R):null,
     el('ul',{class:'reslist'},R.results.map((r,i)=>{const it=R.items[i];const ok=r&&r.score>=1;const label=it.type==='order'?el('div',{},el('b',{lang:'mn'},oa(makeTiles(it.s[0]).display)),el('div',{class:'muted small'},it.s[1])):it.type==='mc'?el('div',{},el('b',{},it.q),el('div',{class:'muted small'},tr('answer')+it.o[it.a])):(it.type==='err'||it.type==='fill')?el('div',{},el('b',{lang:'mn'},oa(it.s[0])),el('div',{class:'muted small'},it.s[1])):it.type==='write'?el('div',{},el('b',{lang:'mn'},it.w[0]),el('div',{class:'muted small'},it.w[1])):it.type==='pic'?el('div',{},el('b',{lang:'mn'},it.w[2]+' '+it.w[0]),el('div',{class:'muted small'},it.w[1])):el('div',{},el('b',{},tr('matching',it.pairs.length)),el('div',{class:'muted small'},it.pairs.map(p=>p[0]).join(', ')));
       return el('li',{},el('span',{},kinds[it.type]),el('span',{},ok?'✅':r&&r.score>0?'🟡':'❌'),label)})),
     el('div',{class:'actions',style:'justify-content:center'},el('button',{class:'btn ghost',onclick:R.back},tr('back')),el('button',{class:'btn',onclick:()=>{const c=Object.assign({},R,{i:0,results:[],saved:false,items:R.regen?R.regen():shuffle(R.items)});startRun(c)}},tr('again'))))}
@@ -9547,6 +9547,68 @@ function mixedItems(c){const pool=[];const books=c.book==='both'?BOOKKEYS:[c.boo
     if(c.inc.mc)testsOf(b).filter(t=>c.book==='both'||(t.to>=c.from&&t.from<=c.to)).forEach(t=>t.mc.forEach(q=>pool.push(Object.assign({type:'mc',tb:t.book,tf:t.from,tt:t.to},q))));
     if(c.inc.match){const v=dedupe(ls.flatMap(l=>l.vocab||[]));matchRounds(sample(v,Math.min(v.length,40))).forEach(p=>pool.push({type:'match',pairs:p}))}});
   return sample(pool,c.n)}
+/* ================= Level check (password, result sent by e-mail) ================= */
+const LV_PW='70ff6307';
+function lvHash(x){let h=0x811c9dc5;for(const c of String(x)){h^=c.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(16).padStart(8,'0')}
+function lvOk(){return lsGet('lvl-ok',0)===LV_PW}
+const LV_SECS=[['words','🔤 Words',8],['read','📖 Reading',5],['listen','🎧 Listening',7],['gram','📝 Grammar',6],['order','🧩 Sentences',4]];
+function lvItems(k){const ls=lessonsOf(k);const out=[];const L=BOOKS[k].name;const lab=t=>'🎓 Level check · '+L+' · '+t;
+  const toks=x=>new Set(x.toLowerCase().replace(/[.,!?;:«»“”"–-]/g,' ').split(/\s+/).filter(Boolean));
+  const sents=dedupe(ls.flatMap(l=>(l.sent||[]).filter(x=>x[1]&&x[0].trim().split(/\s+/).length>=3&&x[0].length<=90).map(x=>[x[0],x[1]])));
+  const near=(s,pool)=>{const A=toks(s[0]);return pool.filter(x=>x[0]!==s[0]&&x[1]!==s[1]).map(x=>{const B=toks(x[0]);let c=0;A.forEach(w=>{if(B.has(w))c++});return[x,c-Math.abs(A.size-B.size)*.3+Math.random()*.6]}).sort((a,b)=>b[1]-a[1]).slice(0,3).map(z=>z[0])};
+  const spread=(arr,n)=>{if(arr.length<=n)return shuffle(arr);const r=[];for(let i=0;i<n;i++){const a=Math.floor(i*arr.length/n),b=Math.floor((i+1)*arr.length/n);r.push(arr[a+Math.floor(Math.random()*Math.max(1,b-a))])}return r};
+  const used=new Set();const take=(arr,n)=>{const r=spread(arr.filter(x=>!used.has(x[0])),n);r.forEach(x=>used.add(x[0]));return r};
+  /* words */
+  const V=dedupe(ls.flatMap(l=>l.vocab||[]).filter(v=>v[0]&&v[1]&&!/[_…]/.test(v[0])));
+  spread(V,8).forEach(w=>{const ds=sample(V.filter(x=>x[0]!==w[0]&&x[1]!==w[1]),3);if(ds.length<3)return;const o=shuffle([w].concat(ds));out.push({type:'mc',lv:'words',q:w[0],o:o.map(x=>x[1]),a:o.indexOf(w),noHarden:1,kindLabel:lab('what does it mean?')})});
+  /* reading */
+  take(sents,5).forEach(p=>{const d=near(p,sents);if(d.length<3)return;const o=shuffle([p].concat(d));out.push({type:'mc',lv:'read',q:p[0],o:o.map(x=>x[1]),a:o.indexOf(p),rev:1,noHarden:1,kindLabel:lab('what does the sentence mean?')})});
+  /* listening */
+  take(sents.filter(x=>audHas(x[0])),7).forEach(p=>{const d=near(p,sents);if(d.length<3)return;const o=shuffle([p].concat(d));out.push({type:'mc',lv:'listen',listen:p[0],ltr:p[1],q:p[0],o:o.map(x=>x[1]),a:o.indexOf(p),noHarden:1,kindLabel:lab('listen – what did you hear?')})});
+  /* grammar */
+  const G=testsOf(k).flatMap(t=>t.mc||[]);spread(G,6).forEach(q=>out.push(Object.assign({type:'mc',lv:'gram',kindLabel:lab('grammar')},q)));
+  /* sentences */
+  take(sents.filter(x=>x[0].trim().split(/\s+/).length<=9),G.length?4:10-Math.min(6,G.length)).forEach(p=>out.push({type:'order',lv:'order',s:p,kindLabel:lab('build the sentence')}));
+  return out}
+function lvStart(k){const nm=(lsGet('lvl-name','')||'').trim();if(!nm){toast('Write your name first.');return}
+  startRun({title:'🎓 Level check · '+(LANG==='kz'?'Kazakh':'Mongolian')+' '+BOOKS[k].name,items:lvItems(k),lvl:k,lvName:nm,navKey:'tests',back:()=>go('tests'),onDone:pct=>{P.lv=P.lv||{};P.lv[k]=Math.max(P.lv[k]||0,pct);saveP()}})}
+function lvCard(){const box=el('div',{style:'margin-top:10px'});
+  if(!lvOk()){const pw=el('input',{class:'sugnm',type:'password',placeholder:'Password',autocomplete:'off'});const msg=el('div',{class:'muted small',style:'min-height:18px;margin-top:6px'});
+    const go1=()=>{if(lvHash(pw.value.trim().toLowerCase())===LV_PW){lsSet('lvl-ok',LV_PW);render()}else msg.textContent='Wrong password. Ask Jostein for it.'};pw.onkeydown=e=>{if(e.key==='Enter')go1()};
+    box.append(el('p',{class:'muted',style:'margin-top:0'},'An informal check of your level. You get the password from Jostein. At the end you send your result to him.'),el('div',{class:'row',style:'gap:8px;flex-wrap:wrap'},pw,el('button',{class:'btn',onclick:go1},'Open')),msg);return box}
+  const nm=el('input',{class:'sugnm',type:'text',value:lsGet('lvl-name','')||'',placeholder:'Your name (required)',onchange:e=>lsSet('lvl-name',e.target.value.trim()),oninput:e=>lsSet('lvl-name',e.target.value.trim())});
+  box.append(el('p',{class:'muted',style:'margin-top:0'},'30 questions per level: words, reading, listening (turn the sound on), grammar and sentence building. It takes about 15 minutes. The questions change every time. At the end, tap «Send my result».'),
+    el('label',{class:'small',style:'font-weight:700;display:block;margin-bottom:10px'},'Name ',nm),
+    el('div',{class:'grid'},BOOKKEYS.map(k=>el('button',{class:'lcard test',onclick:()=>lvStart(k)},el('div',{class:'ic'},'🎓'),el('div',{},el('div',{class:'num'},'LEVEL CHECK'),el('div',{class:'t'},BOOKS[k].full||BOOKS[k].name),el('div',{class:'s'},'30 questions · about 15 min'),P.lv&&P.lv[k]!=null?el('span',{class:'badge gold',style:'margin-top:6px'},'Best: '+P.lv[k]+'%'):null)))));
+  return box}
+function lvVerdict(p){return p>=80?['✅','You have this level well. Try the next level.']:p>=60?['🟡','You are nearly there. Revise the lessons you found hard.']:['🔴','Not yet. Keep working with the lessons for this level.']}
+function lvResult(R){const by={};LV_SECS.forEach(([k])=>by[k]={n:0,s:0});const wrong=[];
+  R.items.forEach((it,i)=>{const r=R.results[i];const sc=r?r.score:0;const b=by[it.lv];if(b){b.n++;b.s+=sc}if(sc<1)wrong.push(it)});
+  const tot=R.items.length,sum=R.results.reduce((a,r)=>a+(r?r.score:0),0),pct=Math.round(sum/tot*100);const [ic,txt]=lvVerdict(pct);
+  const L=LANG==='kz'?'Kazakh':'Mongolian';const lvl=BOOKS[R.lvl].name;const d=new Date();const pad=x=>String(x).padStart(2,'0');
+  const when=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());const mins=Math.max(1,Math.round((Date.now()-R.t0)/6e4));
+  const f1=x=>Math.round(x*10)/10;
+  const secs=LV_SECS.filter(([k])=>by[k].n).map(([k,t])=>[t,f1(by[k].s),by[k].n]);
+  const wl=wrong.map(it=>'- '+(it.type==='order'?it.s[0]+' ('+it.s[1]+')':it.listen?'(listening) '+it.listen+' = '+it.ltr:it.q+' → '+it.o[it.a]));
+  const core='Level check – '+L+' '+lvl+'\nName: '+R.lvName+'\nDate: '+when+'\nTime used: '+mins+' min\nResult: '+pct+' % ('+f1(sum)+' of '+tot+')\n'+secs.map(([t,s,n])=>t.replace(/^\S+\s/,'')+' '+s+'/'+n).join(' · ')+'\nVerdict: '+txt;
+  const body=core+'\nControl code: '+lvHash(core+'|mnkz').toUpperCase()+'\n\nWrong or partly wrong ('+wrong.length+'):\n'+(wl.join('\n')||'–')+'\n';
+  const sub='[MN-KZ app] Level check · '+L+' '+lvl+' · '+R.lvName+' · '+pct+'%';
+  return el('div',{class:'card block',style:'text-align:left;margin:16px auto;max-width:560px'},el('h2',{style:'margin-top:0'},'🎓 Your level check: '+L+' '+lvl),
+    el('p',{style:'font-size:18px;font-weight:700'},ic+' '+pct+' % – '+txt),
+    el('table',{class:'vtable'},secs.map(([t,s,n])=>el('tr',{},el('td',{},t),el('td',{},s+' / '+n)))),
+    el('p',{class:'muted small'},'This is an informal check, not an exam.'),
+    el('button',{class:'btn green big',style:'margin-top:6px',onclick:()=>lvSend(sub,body)},'📧 Send my result'))}
+function lvSend(sub,body){const to='nlmmongolia@nlm.no';const E=encodeURIComponent;const close=()=>ov.remove();const msg=el('div',{class:'muted small',style:'min-height:18px'});const open=u=>{window.open(u,'_blank','noopener')};
+  const ov=el('div',{class:'sugov',onclick:e=>{if(e.target===ov)close()}},el('div',{class:'sugbox'},
+    el('div',{class:'row'},el('h2',{style:'margin:0'},'📧 Send my result'),el('span',{class:'spacer'}),el('button',{class:'btn ghost small',onclick:close},'✕')),
+    el('p',{class:'muted small'},'The result goes to '+to+'. Choose how to send it, then press Send in your e-mail.'),
+    el('pre',{class:'small',style:'white-space:pre-wrap;max-height:180px;overflow:auto;background:#f6f6f2;border-radius:8px;padding:8px'},body),
+    el('div',{class:'sugbtns'},
+      el('button',{class:'btn',onclick:()=>{location.href='mailto:'+to+'?subject='+E(sub)+'&body='+E(body)}},'📧 My e-mail app'),
+      el('button',{class:'btn ghost',onclick:()=>open('https://mail.google.com/mail/?view=cm&fs=1&to='+E(to)+'&su='+E(sub)+'&body='+E(body))},'Gmail'),
+      el('button',{class:'btn ghost',onclick:()=>open('https://outlook.live.com/mail/0/deeplink/compose?to='+E(to)+'&subject='+E(sub)+'&body='+E(body))},'Outlook / Hotmail'),
+      el('button',{class:'btn ghost',onclick:async()=>{const t='To: '+to+'\nSubject: '+sub+'\n\n'+body;try{await navigator.clipboard.writeText(t);msg.textContent='✓ Copied. Paste it into an e-mail to '+to+'.'}catch(e){msg.textContent='Copy did not work – please send an e-mail to '+to+'.'}}},'📋 Copy the text')),msg));
+  document.body.append(ov)}
 function viewTests(){const c=S.testCfg;
   const maxOf=b=>Math.max(1,...lessonsOf(b).map(l=>l.n));
   const sel=(opts,val,on)=>el('select',{onchange:e=>on(e.target.value)},opts.map(([v,l])=>el('option',{value:v,selected:String(v)===String(val)?'selected':null},l)));
@@ -9554,6 +9616,7 @@ function viewTests(){const c=S.testCfg;
   const modQ=c.book!=='both'&&lessonsOf(c.book).length&&lessonsOf(c.book)[0].mod!=null?[...new Set(lessonsOf(c.book).map(l=>l.mod))].map(md=>{const g=lessonsOf(c.book).filter(l=>l.mod===md);return[g[0].n,g[g.length-1].n,'Module '+md]}):null;
   const quick=c.book==='both'?[]:modQ||Array.from({length:Math.ceil(maxOf(c.book)/5)},(_,i)=>[i*5+1,Math.min(i*5+5,maxOf(c.book))]);
   const wrap=el('div',{},el('h1',{},'Tests'),el('p',{class:'lead'},'Take a revision test after every group of lessons, or make your own mixed test from any range of lessons.'),
+    fold('tlvl','🎓 Level check','an informal test per level – the result is sent to Jostein',lvCard()),
     fold('tmix','🎲 Make a mixed test','choose lessons and question types',
       el('div',{class:'form',style:'margin-top:10px'},
         el('label',{},'Book',sel(BOOKKEYS.map(k=>[k,BOOKS[k].name]).concat([['both','All levels (everything)']]),c.book,v=>{c.book=v;c.from=1;c.to=5;render()})),
