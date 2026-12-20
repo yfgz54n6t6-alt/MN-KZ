@@ -8950,6 +8950,7 @@ function viewLesson(){const l=LBYID[S.lesson];if(!l)return viewHome();try{lsSet(
   return el('div',{},
     el('button',{class:'link',onclick:()=>go('home',{book:l.book})},`← ${BOOKS[l.book].name} lessons`),
     el('div',{class:'lhead',style:'margin-top:10px'},el('div',{class:'ic'},l.icon),el('div',{},el('div',{class:'num muted small',style:'font-weight:800'},`${BOOKS[l.book].name.toUpperCase()} · LESSON ${l.n}`),el('h1',{},l.title),el('div',{class:'mn'},l.mn))),
+    xrLine(l),
     el('div',{class:'tabs'},tabs.map(([k,ic,lab])=>el('button',{class:'tabbtn'+(S.tab===k?' active':''),onclick:()=>{S.tab=k;setHash();render()}},el('span',{class:'ti'},ic),el('span',{class:'tl'},lab)))),
     body,
     el('div',{class:'lnav'},prev?el('button',{class:'btn ghost',onclick:()=>go('lesson',{lesson:prev.id,tab:'order'})},`← Lesson ${prev.n}`):el('span'),
@@ -8974,13 +8975,17 @@ function xrModMods(m){const ls=new Set(modLessons(m));const grp=((MODGROUPS[LANG
   return MODULES.filter(x=>x!==m&&x.group!=='church'&&x.id!=='christian'&&(grp.includes(x.id)||modLessons(x).some(l=>ls.has(l)))).sort((a,b)=>(grp.includes(b.id)?1:0)-(grp.includes(a.id)?1:0)).slice(0,8)}
 const xrModBtn=m=>el('button',{class:'ref',style:'margin:2px',onclick:()=>go('module',{module:m.id,song:null})},m.icon+' '+m.title);
 const xrLesBtn=l=>el('button',{class:'ref',style:'margin:2px',onclick:()=>go('lesson',{lesson:l.id,tab:'grammar',book:l.book})},`${lessonLabel(l)}: ${l.title}`);
+function xrLine(l){const mods=xrMods(l),les=xrLessons(l,8);if(!mods.length&&!les.length)return null;
+  const d=el('details',{class:'xrline',style:'margin:8px 0 12px;font-size:.92em'},el('summary',{style:'cursor:pointer;font-weight:700;color:var(--blue,#2b4f8a)'},'📚 More on this topic: '+[mods.length?mods.length+' module'+(mods.length>1?'s':''):'',les.length?les.length+' other lesson'+(les.length>1?'s':''):''].filter(Boolean).join(' · ')),
+    mods.length?el('div',{class:'reflist',style:'margin-top:6px'},el('span',{class:'small muted'},'Grammar modules:'),mods.map(xrModBtn)):null,
+    les.length?el('div',{class:'reflist',style:'margin-top:6px'},el('span',{class:'small muted'},'Lessons:'),les.map(xrLesBtn)):null);return d}
 function xrBox(mods,les,title){if(!mods.length&&!les.length)return null;return el('div',{class:'gsec xref',style:'border-color:#cfe0f5;background:#f6f9fe'},el('h3',{},title||'📚 Learn more about this topic'),
   mods.length?el('div',{class:'reflist'},el('span',{class:'small muted'},'Grammar modules:'),mods.map(xrModBtn)):null,
   les.length?el('div',{class:'reflist',style:'margin-top:6px'},el('span',{class:'small muted'},'Lessons:'),les.map(xrLesBtn)):null)}
 function gnoteBox(l,label){const t=GN[l.id];if(!t)return null;return el('details',{class:'gnote'},el('summary',{},label||'💡 Grammar in plain words – tap to read'),el('p',{lang:LANG==='kz'?'kk':'mn'},oa(t)))}
 function lessonGrammar(l){P.l[l.id]=Object.assign(P.l[l.id]||{},{g:1});saveP();
   const mods=xrMods(l),les=xrLessons(l,8);
-  return el('div',{},(mods.length||les.length)?el('div',{class:'small muted',style:'margin:0 0 8px'},'📚 More on this topic: ',el('button',{class:'link',onclick:()=>{const x=document.querySelector('.xref');x&&x.scrollIntoView({behavior:'smooth'})}},[mods.length?mods.length+' module'+(mods.length>1?'s':''):'',les.length?les.length+' other lesson'+(les.length>1?'s':''):''].filter(Boolean).join(' · ')+' ↓')):null,gnoteBox(l),(l.grammar||[]).map(g=>gsection(g,1)),
+  return el('div',{},gnoteBox(l),(l.grammar||[]).map(g=>gsection(g,1)),
     l.pc&&l.pc.length?el('div',{class:'gsec',style:'border-color:#d9cdf0'},el('h3',{},'➕ Extra: useful phrases'),l.pc.map(x=>typeof x==='string'?el('p',{html:x}):el('div',{class:'ex'},x.map(([m,e])=>el('div',{},el('span',{class:'m'},m),el('span',{class:'e'},e)))))):null,
     xrBox(mods,les),
     el('div',{class:'row',style:'margin-top:10px'},el('button',{class:'btn',onclick:()=>{S.tab='order';setHash();render()}},'Practise: build sentences →')))}
