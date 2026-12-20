@@ -8954,12 +8954,12 @@ function realVariant(w,avoid){const core=w.replace(/[^\p{L}-]/gu,'');if(core.len
 function hardenItem(it){try{it=Object.assign({},it);
   if(it.type==='mc'&&it.rs){/* translation item: replace the distractors with near-miss sentences */const key=(it.ltr||it.rev)?0:1;const right=it.o[it.a];const ds=nearMiss(it.rs,key,3,new Set([right]));if(ds.length>=3){const o=shuffle([right].concat(ds.map(d=>d[key])));it.o=o;it.a=o.indexOf(right)}return it}
   if(it.type==='mc'&&Array.isArray(it.o)&&it.o.length<4&&!it.noHarden){const right=String(it.o[it.a]);const avoid=new Set(it.o.map(x=>String(x).toLowerCase()));let add=null;
-    if(/^[а-яёөүәіңғұқһ-]+$/i.test(right))add=morphVariant(right,avoid);
-    if(!add){const cy=/[а-яёөүәіңғұқһ]/i.test(right);const pool=(TESTS||[]).flatMap(t=>(t.mc||[]).flatMap(q=>q.o.map(String))).filter(x=>!avoid.has(x.toLowerCase())&&/[а-яёөүәіңғұқһ]/i.test(x)===cy&&Math.abs(x.split(' ').length-right.split(' ').length)<=1&&/^\d+$/.test(x)===/^\d+$/.test(right));
-      const fmt=x=>(/^\[/.test(x)?'b':/^«/.test(x)?'q':/^-/.test(x)?'s':'n')+(/[.?!]$/.test(x)?1:0);const wrongs=it.o.filter((_,i)=>i!==it.a).map(String);const scored=pool.filter(x=>fmt(x)===fmt(right)).map(x=>[x,Math.max(...wrongs.concat([right]).map(w=>simScore(w,x)))]).filter(x=>x[1]>=1).map(x=>[x[0],x[1]+Math.random()]).sort((a,b)=>b[1]-a[1]);add=scored.length?scored[0][0]:null}
+    /* no made-up letter swaps (сан/сэн): only real options from other questions */
+    if(!add){const cy=/[а-яёөүәіңғұқһ]/i.test(right);const pool=(TESTS||[]).flatMap(t=>(t.mc||[]).flatMap(q=>q.o.filter((_,i)=>i!==q.a).map(String))).filter(x=>!avoid.has(x.toLowerCase())&&/[а-яёөүәіңғұқһ]/i.test(x)===cy&&Math.abs(x.split(' ').length-right.split(' ').length)<=1&&/^\d+$/.test(x)===/^\d+$/.test(right));
+      const fmt=x=>(/^\[/.test(x)?'b':/^«/.test(x)?'q':/^-/.test(x)?'s':'n')+(/[.?!]$/.test(x)?1:0);const wrongs=it.o.filter((_,i)=>i!==it.a).map(String);const scored=pool.filter(x=>fmt(x)===fmt(right)).map(x=>[x,Math.max(...wrongs.concat([right]).map(w=>simScore(w,x)))]).filter(x=>{const n=String(right).split(/\s+/).length;return simScore(right,x[0])>=Math.max(2,2*n-2.5)}).map(x=>[x[0],x[1]+Math.random()]).sort((a,b)=>b[1]-a[1]);add=scored.length?scored[0][0]:null}
     if(add){const o=it.o.slice();const r=o[it.a];o.push(add);const sh=shuffle(o);it.o=sh;it.a=sh.indexOf(r)}return it}
   if(it.type==='order'&&!it.extra){const {tiles}=makeTiles(it.s[0]);if(tiles.length>=3&&tiles.length<=12){const have=new Set(tiles.map(x=>x.toLowerCase()));const ex=[];
-    const cand=shuffle(tiles.filter(w=>w.replace(/[^\p{L}]/gu,'').length>=3));for(const w of cand){const v=realVariant(w,have)||(Math.random()<.35?morphVariant(w,have):null);if(v&&!have.has(v.toLowerCase())){ex.push(v);have.add(v.toLowerCase())}if(ex.length>=(tiles.length>=6?2:1))break}
+    const cand=shuffle(tiles.filter(w=>w.replace(/[^\p{L}]/gu,'').length>=3));for(const w of cand){const v=realVariant(w,have);if(v&&!have.has(v.toLowerCase())){ex.push(v);have.add(v.toLowerCase())}if(ex.length>=(tiles.length>=6?2:1))break}
     if(ex.length)it.extra=ex}return it}
  }catch(e){}return it}
 function startRun(cfg){if(cfg.navKey==='tests'&&!cfg.soft){const r0=cfg.regen;cfg.items=(cfg.items||[]).map(hardenItem);if(r0)cfg.regen=()=>r0().map(hardenItem)}S.run=Object.assign({i:0,results:[],state:null},cfg,{t0:Date.now()});S.view='run';prepItem();render();window.scrollTo(0,0)}
@@ -9928,11 +9928,17 @@ function fillItemKZ(s){const{words,punct}=sentWords(s[0]);const cand=[];words.fo
   const [i,m,core]=cand[Math.floor(Math.random()*cand.length)];const opts=['loc','abl','dat'].map(c=>({si:c,suf:kzForm(m.stem,c,m.ntype)}));const a=opts.findIndex(o=>o.si===m.cat);return{type:'fill',s,words,idx:i,stem:m.stem,core,opts,a,punct}}
 function errItems(sents,n){return shuffle(sents).map(errItem).filter(Boolean).slice(0,n)}
 function fillItems(sents,n,mode){return shuffle(sents).map(s=>fillItem(s,mode)).filter(Boolean).slice(0,n)}
+/* lessons: what the grammar of the lesson is about decides the gap exercise */
+const LT_VERB=new Set(['past','future','present','verbs','habitual past','continuous','completed']),LT_CASE=new Set(['dative','case','ablative','comitative','genitive','instrumental','accusative','locative','verb-cases','comparison','comparative','-дан']),
+ LT_GRAM=new Set(['clause','modal','converb','conditional','conditionals','imperative','question','because','speech','evidential','negation','wishes','wish','purpose','causative','voice','passive','obligation','time clauses','when','while','without','object-clause','quote','proword','tegeh','participle','sequence','probability','ability','want','must','hypothetical','conjunction','contrast','report','try','let’s','possibility','reflexive','indefinite','pronouns','ni','together','manner','деген','-ып жүр','-у керек','-ып көру','-ар еді','advice','opinion','superlative']);
+function lessonFillMode(ls){const T=new Set([].concat(...[].concat(ls).map(l=>(l&&l.tags)||[])));const v=[...T].some(t=>LT_VERB.has(t)),c=[...T].some(t=>LT_CASE.has(t));
+  if(v&&!c)return LANG==='kz'?'order':'verb';if(c&&!v)return 'case';if(v&&c)return LANG==='kz'?'case':null;return [...T].some(t=>LT_GRAM.has(t))?'order':null}
+function gapItems(sents,n,mode){if(mode==='order')return sample(sents,sents.length).map(ordMcItem).filter(Boolean).slice(0,n);return fillItems(sents,n,mode)}
 /* which modules practise endings (fill the gap), and which ending group; all other modules get word-order choices instead */
 const FILLMOD={verb:['g-tenses'],case:['g-cases','g-harmony','g-compare','g-place','g-wordform','kg-cases','kg-harmony','kg-compare','kg-place']};
 function fillModeOf(m){return FILLMOD.verb.includes(m.id)?'verb':FILLMOD.case.includes(m.id)?'case':null}
 /* «Which order is right?» – the wrong options keep every word but put the verb in a place it can never stand */
-function ordMcItem(s){let t;try{t=makeTiles(s[0])}catch(e){return null}const c=t.tiles;const L=c.length;if(L<3||L>8)return null;
+function ordMcItem(s){if(/!/.test(s[0]))return null;let t;try{t=makeTiles(s[0])}catch(e){return null}const c=t.tiles;const L=c.length;if(L<3||L>8||/,$/.test(c[0]))return null;
   if(c.some(w=>/[«“"”»]/.test(w))&&!/(гэж|гэсэн|деп|деді)$/i.test(c[L-2]||''))return null;
   const key=x=>x.join(' ').toLowerCase().replace(/[,]/g,'');const ok=new Set([key(c)]);try{altOrders(c).forEach(o=>ok.add(key(o)))}catch(e){}
   /* a question or sentence-final particle stays last – only the real words move */
@@ -9984,7 +9990,7 @@ function drawFill(box,it){const st=S.run.state;const sentBox=el('div',{class:'fi
   box.append(el('div',{class:'kind'},'✏️ Fill in the ending'),el('div',{class:'prompt'},el('span',{class:'en'},it.s[1])),sentBox,opts,actions);redraw()}
 /* lesson practice tab */
 function lessonPractice(l){const sents=nearSents(l,8);const pool=lessonsOf(l.book).flatMap(x=>x.sent||[]);const back=()=>go('lesson',{lesson:l.id,tab:'practice'});
-  const nFill=sents.filter(s=>fillItem(s)).length,cf=conjFrames(l);
+  const lfm=lessonFillMode(l);const nFill=lfm==='order'?gapItems(sents,99,'order').length:sents.filter(s=>fillItem(s,lfm)).length,cf=conjFrames(l);
   const run=(title,regen)=>{const items=regen();if(!items.length)return toast('Not enough material in this lesson yet.');startRun({title:`${lessonLabel(l)} · ${title}`,items,regen,back,navKey:'home-'+l.book,onDone:pct=>{const o=P.l[l.id]=P.l[l.id]||{};o.p=Math.max(o.p||0,pct);saveP()}})};
   const txId=TEXTS[l.id]?l.id:(l.mod?(lessonsOf(l.book).find(x=>x.mod===l.mod&&TEXTS[x.id])||{}).id:null);const tx=txId?TEXTS[txId]:null;
   const acts=[['📖','Short text',tx?`“${tx.title}” – read ${tx.lines.length} sentences, then answer questions.`:'',tx?1:0,()=>go('ltext',{lesson:txId})],['🌐','Translate the sentence','Read the sentence and choose what it means.',(l.sent||[]).length,()=>run('Translate',()=>transItems(l.sent||[],10,pool))],
@@ -9993,9 +9999,9 @@ function lessonPractice(l){const sents=nearSents(l,8);const pool=lessonsOf(l.boo
     ['🔄','English → '+LC.lname,'The other way round: read the English and choose the right '+LC.lname+' sentence. The options look alike.',(l.sent||[]).length,()=>run('English → '+LC.lname,()=>revItems(l.sent||[],10,pool))],
     ['⌨️','Dictation','Hear a sentence and type it in Cyrillic.',audReady()?dictItems(sents,99).length:0,()=>run('Dictation',()=>dictItems(sents,6))],
     ['🧩','Build sentences – review','Put the words in the right order – sentences from this lesson and the lessons before it.',sents.length,()=>run('Build sentences – review',()=>{const ls=lessonsOf(l.book);const i=ls.indexOf(l);const pool2=ls.slice(Math.max(0,i-3),i+1).flatMap(x=>x.sent||[]);return sample(pool2,12).map(s=>({type:'order',s}))})],
-    ['✏️','Fill in the ending',(LANG==='kz'?'Choose the right ending: where (-да), from (-дан) or to (-ға).':'Choose the right ending: past or habit, from, by or with.'),nFill,()=>run('Fill in the ending',()=>fillItems(sents,8))],
+    lfm==='order'?['🔀','Which word order is right?','The same words in three orders – choose the right one. Word order is what this lesson’s grammar is about.',nFill,()=>run('Word order',()=>gapItems(sents,8,'order'))]:['✏️','Fill in the ending',(LANG==='kz'?'Choose the right ending: where (-да), from (-дан) or to (-ға).':lfm==='verb'?'Choose the right verb ending: past -сан or habit -даг.':lfm==='case'?'Choose the right case ending: from -аас, by/with -аар or with -тай.':'Choose the right ending: past or habit, from, by or with.'),nFill,()=>run('Fill in the ending',()=>fillItems(sents,8,lfm))],
     ['🔁','Conjugate the verb','Pick the right verb form for yesterday, tomorrow, every day …',cf.length>=2?CONJ.length:0,()=>run('Conjugate the verb',()=>conjItems(l,10))],
-    ['🎲','Mix of everything','All exercise types from this lesson together.',(l.sent||[]).length,()=>run('Mixed practice',()=>shuffle([].concat(sample(l.sent||[],6).map(s=>({type:'order',s})),transItems(l.sent||[],3,pool),revItems(l.sent||[],2,pool),audReady()?listenItems(l.sent||[],2,pool):[],fillItems(sents,2),conjItems(l,2),matchRounds(sample(l.vocab||[],5)).map(p=>({type:'match',pairs:p})))))]];
+    ['🎲','Mix of everything','All exercise types from this lesson together.',(l.sent||[]).length,()=>run('Mixed practice',()=>shuffle([].concat(sample(l.sent||[],6).map(s=>({type:'order',s})),transItems(l.sent||[],3,pool),revItems(l.sent||[],2,pool),audReady()?listenItems(l.sent||[],2,pool):[],gapItems(sents,2,lfm),lfm==='verb'||lfm===null?conjItems(l,2):[],matchRounds(sample(l.vocab||[],5)).map(p=>({type:'match',pairs:p})))))]];
   return el('div',{},el('p',{class:'lead',style:'margin-top:0'},'Different ways to practise the same lesson. Try them in any order – variety helps you remember.'),
     el('div',{class:'modes'},acts.map(([ic,h,s,n,f])=>el('button',{class:'mode',disabled:!n,style:n?'':'opacity:.45',onclick:f},el('div',{class:'mi'},ic),el('div',{},el('div',{class:'mh'},h),el('div',{class:'ms'},n?s:/Listen|listen|Dictation/.test(h)?'Needs sound (internet the first time).':'Comes in later lessons.'))))),
     cf.length>=2?el('div',{class:'tip'},'Verb forms practised in this lesson: ',cf.map(f=>f[2]).join(' · ')):null)}
@@ -10070,7 +10076,7 @@ function todayStr(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMont
 function streakInfo(){const s=P.day||{};const t=todayStr(),y=todayStr(new Date(Date.now()-864e5));return{done:s.last===t,n:(s.last===t||s.last===y)?(s.n||0):0}}
 function markDaily(){const s=P.day||{};const t=todayStr(),y=todayStr(new Date(Date.now()-864e5));if(s.last===t)return;P.day={last:t,n:s.last===y?(s.n||0)+1:1};saveP()}
 function dailyItems(book){const ls=lessonsOf(book);let mine=ls.filter(l=>P.l[l.id]);if(!mine.length)mine=ls.slice(0,3);const recent=mine.slice(-5);const sents=recent.flatMap(l=>l.sent||[]);const pool=ls.flatMap(l=>l.sent||[]);const vocab=recent.flatMap(l=>l.vocab||[]);const last=recent[recent.length-1];
-  return shuffle([].concat(sample(sents,5).map(s=>({type:'order',s})),transItems(sents,3,pool),fillItems(sents,2),conjItems(last,2),matchRounds(sample(vocab,5)).map(p=>({type:'match',pairs:p}))))}
+  return shuffle([].concat(sample(sents,5).map(s=>({type:'order',s})),transItems(sents,3,pool),gapItems(sents,2,lessonFillMode(recent)),conjItems(last,2),matchRounds(sample(vocab,5)).map(p=>({type:'match',pairs:p}))))}
 /* ---- listening: hear a sentence, choose the meaning or the sentence you heard ---- */
 function audReady(){const I=AUD.idx[LANG];return !!(I&&I.size)}
 function listenPool(sents){const ok=audReady()?sents.filter(s=>audHas(s[0])):sents;return ok.length>=4?ok:sents}
