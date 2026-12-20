@@ -2911,29 +2911,78 @@ sent:[['Би өглөө босоод шүршүүрт ордог.','In the morni
 });
 
 /* Grammar modules 11–17 */
-MODULE({id:'g-clauses',icon:'🪆',title:'Clauses inside sentences: “the man who …”, “that …”, quotes',sub:'Тодотгол, нөхөх өгүүлбэр, шууд яриа',cross:true,
-lessons:['I10','I25','I26','I36','B23','B30'],
-intro:'English uses <b>who, which, that, what</b>. Mongolian has none of these words. Instead the verb gets a participle ending (<b>-сан, -даг, -х</b>) and the whole clause comes <b>before</b> the noun – like a long adjective.',
+MODULE({id:'g-clauses1',icon:'🧱',title:'Clauses 1 – “the man who …”: a clause that describes a noun',sub:'Тодотгол өгүүлбэр · Intermediate',cross:true,
+lessons:['I10'],
+intro:'English uses <b>who, which, that</b>. Mongolian has none of these words. The verb gets a participle ending (<b>-сан, -даг, -х, -ж байгаа</b>) and the whole clause stands <b>before</b> the noun – like a long adjective. This is the most important clause type to master first.',
 sections:[
- {h:'“The man who …” (relative clause)',t:[['Participle','Time','Example','English'],['-сан⁴','past','өчигдөр ирсэн хүн','the man who came yesterday'],['-даг⁴','habit','энд ажилладаг хүн','the man who works here'],['-х','future','маргааш ирэх хүн','the man who will come tomorrow'],['-ж байгаа','now','уншиж байгаа ном','the book (I) am reading']],refs:['I10']},
- {h:'The subject inside the clause',p:['If the clause has its own subject, it is often in the <b>genitive</b>: <b>миний уншсан ном</b> = the book that I read; <b>ээжийн хийсэн хоол</b> = the food Mother made.']},
- {h:'“That …” / “what …” (object clause)',p:['Put the participle + case ending, or use <b>гэдгийг</b> (the fact that):'],
-  t:[['Pattern','Example','English'],['participle + -ыг','Түүний юу хийснийг би мэднэ.','I know what he did.'],['… гэдгийг','Тэр ирнэ гэдгийг би мэднэ.','I know that he will come.'],['… гэдэгт итгэх','Тэр зөв гэдэгт би итгэдэг.','I believe that he is right.'],['…, үгүйг','Тэр ирэх, үгүйг асуу.','Ask whether he’ll come or not.']],refs:['I25','I26','I36']},
- {h:'Quotes: … гэж хэлсэн',p:['Mongolian usually repeats the exact words and adds <b>гэж</b> + the verb of saying.'],
-  ex:[['Тэр “Би ядарсан” гэж хэлсэн.','He said, “I’m tired.”'],['Тэр ядарсан гэсэн.','He said he was tired.'],['Багш маргааш шалгалт байна гэж хэлсэн.','The teacher said there’s an exam tomorrow.']],refs:['B23','B30','I36']}
+ {h:'No word for “who”: the participle does the job',t:[['Participle','Time','Example','English'],['-сан⁴','past','өчигдөр ирсэн хүн','the man who came yesterday'],['-даг⁴','habit','энд ажилладаг хүн','the man who works here'],['-х','future','маргааш ирэх хүн','the man who will come tomorrow'],['-ж байгаа','now','зураг зааж байгаа багш','the teacher who is teaching drawing']],refs:['I10']},
+ {h:'Everything comes before the noun',p:['English puts the clause <i>after</i> the noun: <i>the book [that I read]</i>. Mongolian puts it <i>before</i>: <b>[миний уншсан] ном</b>. The noun is always last, so the sentence goes on after it.'],
+  ex:[['Сандал дээр сууж байгаа эрэгтэй хүн зохиолч.','The man sitting on the chair is a writer.'],['Улаан цамц өмссөн хүн хэн бэ?','Who is the person wearing the red shirt?']]},
+ {h:'The subject inside the clause: genitive',p:['If the clause has its own subject, it is usually in the <b>genitive</b>: <b>миний</b> хийсэн хоол (the food <i>I</i> made), <b>таны</b> уулзах хүн (the person <i>you</i> will meet), <b>ээжийн</b> хийсэн бууз (the buuz Mother made).'],
+  ex:[['Жолооч миний хийсэн хоолыг идсэн.','The driver ate the food I made.'],['Таны уулзах хүн англи хэл мэднэ.','The person you will meet knows English.']],refs:['I10']},
+ {h:'“Who didn’t …”: -аагүй before the noun',p:['The negative past participle works the same way: <b>ирээгүй хүүхдүүд</b> = the children who didn’t come.'],ex:[['Ирээгүй хүүхдүүд маргааш ирнэ.','The children who didn’t come will come tomorrow.']]},
+ {h:'The case ending goes on the noun at the end',p:['The whole phrase works like one noun. The case ending goes on the <b>last</b> word only:'],
+  ex:[['Би ном уншиж байгаа хүүхдийн ээж.','I am the mother of the child who is reading.'],['Би ном уншиж байгаа хүүхдээс энийг авсан.','I got this from the child who is reading.'],['Би ном уншиж байгаа хүүхэд рүү бөмбөг шидсэн.','I threw a ball to the child who is reading.']],refs:['I10']}
 ],
-vocab:[['гэдэг','that (the fact that), called (named)'],['гэж хэлэх','to say (quoting), to say that'],['гэж асуух','to ask'],['гэж бодох','to think that'],['итгэх','to trust, believe'],['мэдэх','to know']],
+vocab:[['таньдаг','(whom I) know'],['хэрэглэдэг','(that I) use'],['өмссөн','wearing (has put on)'],['сууж байгаа','sitting'],['ирээгүй','who didn’t come'],['уулзах','(whom you) will meet']],
 mc:[
  {q:'“the book I read”',o:['миний уншсан ном','ном миний уншсан','уншсан миний ном'],a:0},
  {q:'“the woman who works here”',o:['энд ажилладаг эмэгтэй','эмэгтэй энд ажилладаг','энд ажиллах эмэгтэйг'],a:0},
+ {q:'“the people who will come tomorrow”',o:['маргааш ирэх хүмүүс','маргааш ирсэн хүмүүс','маргааш ирдэг хүмүүс'],a:0},
+ {q:'“the children who didn’t come”',o:['ирээгүй хүүхдүүд','хүүхдүүд ирээгүй','ирэхгүй хүүхдүүд'],a:0},
+ {q:'“the food I made”',o:['миний хийсэн хоол','хоол миний хийсэн','хийсэн миний хоол'],a:0},
+ {q:'Таны ___ хүн англи хэл мэднэ. (= The person you will meet …)',o:['уулзах','уулзсан','уулздаг'],a:0},
+ {q:'“I got this from the child who is reading.”',o:['Би ном уншиж байгаа хүүхдээс энийг авсан.','Би хүүхдээс ном уншиж байгаа энийг авсан.','Би ном уншиж байгаагаас хүүхэд энийг авсан.'],a:0},
+ {q:'“the man sitting on the chair”',o:['сандал дээр сууж байгаа эрэгтэй','эрэгтэй сандал дээр сууж байгаа','сууж байгаа эрэгтэй сандал дээр'],a:0}
+],
+sent:[['Өчигдөр ирсэн хүн миний ах.','The man who came yesterday is my brother.','👨'],['Энд ажилладаг хүмүүс их найрсаг.','The people who work here are very friendly.','😊'],['Маргааш ирэх зочид америк хүмүүс.','The guests coming tomorrow are Americans.','🇺🇸'],['Миний уншиж байгаа ном их сонирхолтой.','The book I’m reading is very interesting.','📖'],['Ээжийн хийсэн бууз их амттай.','The buuz Mother made are delicious.','🥟'],['Чиний өгсөн бэлэгт би их баярласан.','I was very happy with the present you gave me.','🎁'],['Монголд амьдарч байгаа гадаад хүн олон.','There are many foreigners living in Mongolia.','🌍'],['Хүүхдүүдийн зурсан зураг ханан дээр байна.','The pictures the children drew are on the wall.','🖼️'],['Энэ миний төрсөн хот.','This is the city where I was born.','🏙️'],['Ирээгүй хүүхдүүд маргааш ирнэ.','The children who didn’t come will come tomorrow.','🧒']]
+});
+MODULE({id:'g-clauses',icon:'🪆',title:'Clauses 2 – “that …”, “what …”, “whether …” and quotes',sub:'Нөхөх өгүүлбэр, шууд яриа · Intermediate',cross:true,
+lessons:['I25','I26','I36','B23','B30'],
+intro:'A whole clause can also be the <b>object</b> of a verb: <i>I know [what he did]</i>, <i>I think [that he is right]</i>. Mongolian turns the clause into a noun – with a participle + case ending, or with <b>гэдэг</b> / <b>гэж</b> – and puts it before the main verb.',
+sections:[
+ {h:'“That …” / “what …” (object clause)',p:['Put the participle + case ending, or use <b>гэдгийг</b> (the fact that):'],
+  t:[['Pattern','Example','English'],['participle + -ыг','Түүний юу хийснийг би мэднэ.','I know what he did.'],['… гэдгийг','Тэр ирнэ гэдгийг би мэднэ.','I know that he will come.'],['… гэдэгт итгэх','Тэр зөв гэдэгт би итгэдэг.','I believe that he is right.'],['…, үгүйг','Тэр ирэх, үгүйг асуу.','Ask whether he’ll come or not.']],refs:['I25','I26','I36']},
+ {h:'Question words inside the clause',p:['<b>юу, хаана, хэзээ</b> stay in the clause; the participle gets <b>-ыг</b>, and the subject is often in the genitive: <b>Би түүний хаана амьдардгийг мэдэхгүй.</b> = I don’t know where he lives. If it is your own action, use the reflexive <b>-аа</b>: <b>Би түлхүүрээ хаана тавьснаа мартчихлаа.</b>'],refs:['I25']},
+ {h:'Thinking and saying: … гэж',p:['After verbs of thinking and saying, the clause ends in <b>гэж</b>: <b>Би түүнийг эмч гэж бодсон.</b> = I thought he was a doctor. <b>Тэр ядарсан гэсэн.</b> = He said he was tired.']},
+ {h:'Quotes: “…” гэж хэлсэн',p:['Mongolian usually repeats the exact words and adds <b>гэж</b> + the verb of saying. <b>гэж</b> always comes right after the quote.'],
+  ex:[['Тэр “Би ядарсан” гэж хэлсэн.','He said, “I’m tired.”'],['Тэр надаас “Чи хаанаас ирсэн бэ?” гэж асуусан.','He asked me, “Where are you from?”'],['Багш маргааш шалгалт байна гэж хэлсэн.','The teacher said there’s an exam tomorrow.']],refs:['B23','B30','I36']}
+],
+vocab:[['гэдэг','that (the fact that), called (named)'],['гэж хэлэх','to say (quoting), to say that'],['гэж асуух','to ask'],['гэж бодох','to think that'],['итгэх','to trust, believe'],['мэдэх','to know']],
+mc:[
  {q:'“I know that he is right.”',o:['Тэр зөв гэдгийг би мэднэ.','Тэр зөв гэж би мэднэ.','Тэр зөвийг би мэднэ.'],a:0},
  {q:'“He said he would come.”',o:['Тэр ирнэ гэсэн.','Тэр ирнэ хэлсэн.','Тэр ирэхийг гэсэн.'],a:0},
  {q:'“I don’t know what he wants.”',o:['Түүний юу хүсэж байгааг би мэдэхгүй.','Тэр юу хүсэж байна би мэдэхгүй.','Түүний юу хүсэж байна гэж мэдэхгүй.'],a:0},
- {q:'“the people who will come tomorrow”',o:['маргааш ирэх хүмүүс','маргааш ирсэн хүмүүс','маргааш ирдэг хүмүүс'],a:0}
+ {q:'“I don’t know where he lives.”',o:['Би түүний хаана амьдардгийг мэдэхгүй.','Би тэр хаана амьдардаг мэдэхгүй.','Би түүний хаана амьдардаг гэдэг мэдэхгүй.'],a:0},
+ {q:'“Ask whether he’s coming or not.”',o:['Тэр ирэх, үгүйг асуугаарай.','Тэр ирэх, үгүй асуугаарай.','Тэр ирэхийг үгүй асуугаарай.'],a:0},
+ {q:'“He asked me, “Where are you from?””',o:['Тэр надаас “Чи хаанаас ирсэн бэ?” гэж асуусан.','Тэр надаас “Чи хаанаас ирсэн бэ?” асуусан.','Тэр надаас гэж “Чи хаанаас ирсэн бэ?” асуусан.'],a:0}
 ],
-sent:[['Өчигдөр ирсэн хүн миний ах.','The man who came yesterday is my brother.','👨'],['Энд ажилладаг хүмүүс их найрсаг.','The people who work here are very friendly.','😊'],['Маргааш ирэх зочид америк хүмүүс.','The guests coming tomorrow are Americans.','🇺🇸'],['Миний уншиж байгаа ном их сонирхолтой.','The book I’m reading is very interesting.','📖'],['Ээжийн хийсэн бууз их амттай.','The buuz Mother made are delicious.','🥟'],['Чиний өгсөн бэлэгт би их баярласан.','I was very happy with the present you gave me.','🎁'],['Монголд амьдарч байгаа гадаад хүн олон.','There are many foreigners living in Mongolia.','🌍'],['Таны хэлсэн үгийг би санаж байна.','I remember what you said.','💭'],['Түүний юу хийснийг хэн ч мэдэхгүй.','Nobody knows what he did.','🤷'],['Тэр маргааш ирнэ гэдгийг би мэдсэн.','I knew that he would come tomorrow.','📅'],['Монгол хэл амархан гэдэгт би итгэдэггүй.','I don’t believe that Mongolian is easy.','🤨'],['Тэр ирэх, үгүйг асуугаарай.','Ask whether he’s coming or not.','❓'],['Багш “Номоо нээгээрэй” гэж хэлсэн.','The teacher said, “Open your books.”','👩‍🏫'],['Тэр надаас “Чи хаанаас ирсэн бэ?” гэж асуусан.','He asked me, “Where are you from?”','🗣️'],['Би түүнийг эмч гэж бодсон.','I thought he was a doctor.','🩺'],['Найз маань маргааш явна гэсэн.','My friend said he would leave tomorrow.','🧳'],['Хүүхдүүдийн зурсан зураг ханан дээр байна.','The pictures the children drew are on the wall.','🖼️'],['Тэр бидний хэзээ ирэхийг асуусан.','He asked when we would come.','🕐'],['Энэ миний төрсөн хот.','This is the city where I was born.','🏙️'],['Би түүний хаана амьдардгийг мэдэхгүй.','I don’t know where he lives.','🏠'],['Ирээгүй хүүхдүүд маргааш ирнэ.','The children who didn’t come will come tomorrow.','🧒']]
+sent:[['Таны хэлсэн үгийг би санаж байна.','I remember what you said.','💭'],['Түүний юу хийснийг хэн ч мэдэхгүй.','Nobody knows what he did.','🤷'],['Тэр маргааш ирнэ гэдгийг би мэдсэн.','I knew that he would come tomorrow.','📅'],['Монгол хэл амархан гэдэгт би итгэдэггүй.','I don’t believe that Mongolian is easy.','🤨'],['Тэр ирэх, үгүйг асуугаарай.','Ask whether he’s coming or not.','❓'],['Багш “Номоо нээгээрэй” гэж хэлсэн.','The teacher said, “Open your books.”','👩‍🏫'],['Тэр надаас “Чи хаанаас ирсэн бэ?” гэж асуусан.','He asked me, “Where are you from?”','🗣️'],['Би түүнийг эмч гэж бодсон.','I thought he was a doctor.','🩺'],['Найз маань маргааш явна гэсэн.','My friend said he would leave tomorrow.','🧳'],['Тэр бидний хэзээ ирэхийг асуусан.','He asked when we would come.','🕐'],['Би түүний хаана амьдардгийг мэдэхгүй.','I don’t know where he lives.','🏠']]
 });
-
+MODULE({id:'g-clauses3',icon:'🏛️',title:'Clauses 3 – the fact that …: -сан нь, гэдэг нь, -сан ёсоор, хэмээх',sub:'-сан нь, гэдэг нь, хэмээх · Advanced',cross:true,
+lessons:['A08','A06','A07','A05'],
+intro:'At the advanced level a whole clause can be the <b>subject</b> of the sentence (<i>Learning Mongolian is not easy</i>), define something (<i>Love is …</i>) or report what others said in a formal way. These patterns are common in speeches, reports and the news.',
+sections:[
+ {h:'Verb + нь = “the fact that …”, “-ing”',p:['Put a verb in <b>-х</b>, <b>-сан</b> or <b>-даг</b> and add <b>нь</b>: the whole clause becomes the subject.'],
+  ex:[['Таны ирсэн нь бидэнд их баяр болов.','Your coming was a great joy for us.'],['Монгол хэл сурах нь амаргүй.','Learning Mongolian is not easy.'],['Түүний хэлж байгаа нь үнэн.','What he is saying is true.']],refs:['A08']},
+ {h:'Useful patterns with нь',t:[['Pattern','Meaning','Example'],['-х нь чухал','it is important to …','Цагаа зөв төлөвлөх нь чухал.'],['-х нь зүйтэй','it is right / best to …','Хамтдаа шийдэх нь зүйтэй.'],['-х нь тустай','it is good for …','Эрт босох нь эрүүл мэндэд тустай.'],['-сан нь дээр','it is better to …','Эрт явсан нь дээр.'],['… гэдэг нь','the fact that …','Ийм хүйтэн байна гэдэг нь хачин.']],refs:['A08']},
+ {h:'Defining: X гэдэг нь … юм',p:['<b>гэдэг нь</b> (spoken <b>гэдэг чинь</b>) introduces a definition; it often ends with <b>явдал юм</b> = “is the act of …”.'],
+  ex:[['Хайр гэдэг нь бусдын төлөө санаа тавих явдал юм.','Love is caring for others.'],['Найз гэдэг чинь хэцүү үед хажууд чинь байдаг хүн.','A friend is someone who is by your side in hard times.']],refs:['A06']},
+ {h:'As agreed, according to: -сан ёсоор, -ын хэлснээр',p:['<b>-сан ёсоор</b> = as …: <i>тохиролцсон ёсоор</i> (as agreed). <b>-ын хэлснээр / мэдээлснээр</b> = according to what … said.'],
+  ex:[['Тохиролцсон ёсоор маргааш уулзъя.','As agreed, let’s meet tomorrow.'],['Мэргэжилтний хэлснээр энэ өвөл хүйтэн байна.','According to the expert, this winter will be cold.']],refs:['A05','A07']},
+ {h:'Written style: хэмээх instead of гэх',t:[['Spoken','Written','Meaning'],['“…” гэж хэлэв','“…” хэмээн хэлэв','said “…”'],['Бат гэдэг залуу','Бат хэмээх залуу','a young man called Bat'],['… гэж нэрлэдэг','… хэмээн нэрлэдэг','is called …']],refs:['A07']}
+],
+vocab:[['чухал','important'],['зүйтэй','right, advisable'],['явдал','act, matter, the fact of'],['ёсоор','as, according to'],['хэмээх','to say, called (written)'],['мэдэгдэх','to announce']],
+mc:[
+ {q:'“Learning Mongolian is not easy.”',o:['Монгол хэл сурах нь амаргүй.','Монгол хэл сурах амаргүй нь.','Монгол хэл сурахыг амаргүй.'],a:0},
+ {q:'“It is important to plan your time well.”',o:['Цагаа зөв төлөвлөх нь чухал.','Цагаа зөв төлөвлөх чухал нь.','Цагаа зөв төлөвлөхийг чухал.'],a:0},
+ {q:'“What he is saying is true.”',o:['Түүний хэлж байгаа нь үнэн.','Түүний хэлж байгааг үнэн.','Үнэн түүний хэлж байгаа нь.'],a:0},
+ {q:'“As agreed, let’s meet tomorrow.”',o:['Тохиролцсон ёсоор маргааш уулзъя.','Ёсоор тохиролцсон маргааш уулзъя.','Тохиролцсоныг ёсоор маргааш уулзъя.'],a:0},
+ {q:'“According to the expert, this winter will be cold.”',o:['Мэргэжилтний хэлснээр энэ өвөл хүйтэн байна.','Мэргэжилтний хэлснийг энэ өвөл хүйтэн байна.','Хэлснээр мэргэжилтний энэ өвөл хүйтэн байна.'],a:0},
+ {q:'«Бат хэмээх залуу» is the written form of …',o:['Бат гэдэг залуу','Бат гэж залуу','Батын залуу'],a:0},
+ {q:'“Love is caring for others.”',o:['Хайр гэдэг нь бусдын төлөө санаа тавих явдал юм.','Хайр гэдгийг бусдын төлөө санаа тавих явдал юм.','Хайр бусдын төлөө гэдэг нь санаа тавих явдал юм.'],a:0}
+]
+});
 MODULE({id:'g-voice',icon:'🔄',title:'Voice: make someone do, be done, do together',sub:'Хэв',cross:true,
 lessons:['I30','I31','I32'],
 intro:'A small suffix <b>inside</b> the verb (between the stem and the ending) changes who does the action. Compare all four voices here.',
@@ -9657,7 +9706,8 @@ const MODGROUPS={mn:[
  ['⏳','Verb forms','past, present, future · how an action goes · “I heard” · be done / make do',['g-tenses','g-aspect','g-hearsay','g-voice']],
  ['🚶','Useful verbs','coming and going · one verb, many meanings · тэгэх, ингэх, гэх',['g-motion','g-meanings','g-prowords']],
  ['🎚️','Want, can, must – and commands','like, want, can, must · probably, I think · do it!, let’s',['g-modal','g-guess','g-commands']],
- ['🔗','Linking sentences','and then · when, before, after · if, because · “the man who …”',['g-converbs','g-timeclauses','g-ifbecause','g-clauses']],
+ ['🔗','Linking sentences','and then · if, because, although',['g-converbs','g-ifbecause']],
+ ['🪆','Clauses – sentences inside sentences','“the man who …” · when, before, after · “that …”, quotes · the fact that …',['g-clauses1','g-timeclauses','g-clauses','g-clauses3']],
  ['🎨','Describing and comparing','bigger, the biggest · very, a bit',['g-compare','g-adjforms']],
  ['✍️','Reading and writing','handwriting · typing on a Mongolian keyboard',['g-handwriting','g-typing']],
  ['❓','Questions and “not”','questions and tags · nobody, somebody, not even',['g-questions','g-negation']],
