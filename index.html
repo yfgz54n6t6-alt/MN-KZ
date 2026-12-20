@@ -8965,12 +8965,24 @@ function gsection(g,ann){const A=ann===1?oa:x=>x;
   if(!g.exf&&g.ex&&g.ex.length)sec.append(exb());
   if(g.refs&&g.refs.length)sec.append(el('div',{class:'reflist'},el('span',{class:'small muted'},'See lessons:'),g.refs.filter(r=>LBYID[r]).map(r=>el('button',{class:'ref',onclick:()=>go('lesson',{lesson:r,tab:'grammar',book:r[0]})},lessonLabel(LBYID[r])))));
   return sec}
+/* ---- cross-references: where else can I learn about this? ---- */
+const XR_TAGS=new Set(['relative-clause','object-clause','before','after','since','until','although','as-soon-as','whenever','conditional','comparison','comparative','superlative','genitive','dative','ablative','accusative','locative','instrumental','comitative','case','plural','harmony','numbers','postposition','possessive','reflexive','imperative','evidential','participle','converb','passive','causative','voice','modal','question','negation','because','when','while','time clauses','clause','speech','quote','past','future','present','habitual past','continuous','completed','purpose','probability','obligation','wishes','proword','pronouns','word formation','suffix','ordinals','conjunction','contrast','sequence','particles','ni','tegeh']);
+function xrMods(l){return MODULES.filter(m=>m.group!=='church'&&modLessons(m).includes(l))}
+function xrLessons(l,n){const mine=new Set((l.tags||[]).filter(t=>XR_TAGS.has(t)));const sib=new Set();xrMods(l).forEach(m=>modLessons(m).forEach(x=>sib.add(x)));
+  return LESSONS.filter(x=>x!==l&&!x.hidden).map(x=>{const ov=(x.tags||[]).filter(t=>mine.has(t)).length;return[x,(sib.has(x)?3:0)+ov*(mine.has('clause')&&(x.tags||[]).includes('clause')&&ov===1?0.5:1)]}).filter(a=>a[1]>=1).sort((a,b)=>b[1]-a[1]||LESSONS.indexOf(a[0])-LESSONS.indexOf(b[0])).slice(0,n||8).map(a=>a[0])}
+function xrModMods(m){const ls=new Set(modLessons(m));const grp=((MODGROUPS[LANG]||[]).find(g=>g[3].includes(m.id))||[])[3]||[];
+  return MODULES.filter(x=>x!==m&&x.group!=='church'&&x.id!=='christian'&&(grp.includes(x.id)||modLessons(x).some(l=>ls.has(l)))).sort((a,b)=>(grp.includes(b.id)?1:0)-(grp.includes(a.id)?1:0)).slice(0,8)}
+const xrModBtn=m=>el('button',{class:'ref',style:'margin:2px',onclick:()=>go('module',{module:m.id,song:null})},m.icon+' '+m.title);
+const xrLesBtn=l=>el('button',{class:'ref',style:'margin:2px',onclick:()=>go('lesson',{lesson:l.id,tab:'grammar',book:l.book})},`${lessonLabel(l)}: ${l.title}`);
+function xrBox(mods,les,title){if(!mods.length&&!les.length)return null;return el('div',{class:'gsec xref',style:'border-color:#cfe0f5;background:#f6f9fe'},el('h3',{},title||'📚 Learn more about this topic'),
+  mods.length?el('div',{class:'reflist'},el('span',{class:'small muted'},'Grammar modules:'),mods.map(xrModBtn)):null,
+  les.length?el('div',{class:'reflist',style:'margin-top:6px'},el('span',{class:'small muted'},'Lessons:'),les.map(xrLesBtn)):null)}
 function gnoteBox(l,label){const t=GN[l.id];if(!t)return null;return el('details',{class:'gnote'},el('summary',{},label||'💡 Grammar in plain words – tap to read'),el('p',{lang:LANG==='kz'?'kk':'mn'},oa(t)))}
 function lessonGrammar(l){P.l[l.id]=Object.assign(P.l[l.id]||{},{g:1});saveP();
-  const mods=MODULES.filter(m=>modLessons(m).includes(l));
-  return el('div',{},gnoteBox(l),(l.grammar||[]).map(g=>gsection(g,1)),
+  const mods=xrMods(l),les=xrLessons(l,8);
+  return el('div',{},(mods.length||les.length)?el('div',{class:'small muted',style:'margin:0 0 8px'},'📚 More on this topic: ',el('button',{class:'link',onclick:()=>{const x=document.querySelector('.xref');x&&x.scrollIntoView({behavior:'smooth'})}},[mods.length?mods.length+' module'+(mods.length>1?'s':''):'',les.length?les.length+' other lesson'+(les.length>1?'s':''):''].filter(Boolean).join(' · ')+' ↓')):null,gnoteBox(l),(l.grammar||[]).map(g=>gsection(g,1)),
     l.pc&&l.pc.length?el('div',{class:'gsec',style:'border-color:#d9cdf0'},el('h3',{},'➕ Extra: useful phrases'),l.pc.map(x=>typeof x==='string'?el('p',{html:x}):el('div',{class:'ex'},x.map(([m,e])=>el('div',{},el('span',{class:'m'},m),el('span',{class:'e'},e)))))):null,
-    mods.length?el('div',{class:'tip'},'Related grammar modules: ',mods.map(m=>el('button',{class:'ref',style:'margin:2px',onclick:()=>go('module',{module:m.id,song:null})},m.title))):null,
+    xrBox(mods,les),
     el('div',{class:'row',style:'margin-top:10px'},el('button',{class:'btn',onclick:()=>{S.tab='order';setHash();render()}},'Practise: build sentences →')))}
 function srsKey(v){return 'w|'+String(v[0]).toLowerCase().replace(/\s+/g,' ').trim()}
 function lessonWords(l){const v=l.vocab||[];
@@ -9780,6 +9792,7 @@ function viewModule(){const m=MODULES.find(x=>x.id===S.module);if(!m)return view
   const chm=m.id==='christian'?MODULES.filter(x=>x.group==='church'):[];
   return el('div',{},el('button',{class:'link',onclick:()=>go(m.group==='church'||m.id==='christian'?'christ':'grammar')},m.group==='church'||m.id==='christian'?'← Christian':'← All modules'),
     el('div',{class:'lhead',style:'margin:10px 0 14px'},el('div',{class:'ic',style:'background:var(--purple-soft)'},m.icon),el('div',{},el('div',{class:'muted small',style:'font-weight:800'},m.id==='christian'?'VOCABULARY MODULE':m.group==='church'?'CHURCH & BIBLE':'GRAMMAR MODULE'),el('h1',{},m.title),m.sub?el('div',{class:'mn'},m.sub):null)),
+    (()=>{if(m.group==='church'||m.id==='christian')return null;const mm=xrModMods(m);if(!ls.length&&!mm.length)return null;return el('div',{class:'small muted',style:'margin:0 0 10px'},'📚 Learn more: ',el('button',{class:'link',onclick:()=>{const x=document.getElementById('modexp');x&&document.querySelector('.reflist')&&[...document.querySelectorAll('.gsec h3')].find(h=>/Where it appears|Related modules/.test(h.textContent))?.scrollIntoView({behavior:'smooth'})}},[ls.length?ls.length+' lesson'+(ls.length>1?'s':''):'',mm.length?mm.length+' related module'+(mm.length>1?'s':''):''].filter(Boolean).join(' · ')+' ↓'))})(),
     el('div',{class:'modes'},acts.map(([ic,h,sub,f])=>el('button',{class:'mode',onclick:f},el('div',{class:'mi'},ic),el('div',{},el('div',{class:'mh'},h),el('div',{class:'ms'},sub))))),
     m.songs?songBrowser(m):null,
     chm.length?el('div',{},el('h2',{style:'margin-top:22px'},'⛪ Church & Bible lessons'),el('div',{class:'grid'},chm.map(x=>el('button',{class:'lcard mod',onclick:()=>go('module',{module:x.id,song:null})},el('div',{class:'ic'},x.icon),el('div',{},el('div',{class:'t'},x.title.replace(/^(Church|Bible verses): /,'').replace(/^./,c=>c.toUpperCase())),el('div',{class:'s'},x.sub||''),P.m[x.id]!=null?el('span',{class:'badge purple',style:'margin-top:6px'},`Best: ${P.m[x.id]}%`):null))))):null,
@@ -9788,6 +9801,7 @@ function viewModule(){const m=MODULES.find(x=>x.id===S.module);if(!m)return view
     (()=>{const ts=BSTORIES.filter(b=>b.mod===m.id);if(!ts.length)return null;return el('div',{class:'card block',style:'margin:12px 0'},el('h2',{style:'margin:0 0 4px'},'📖 '+(ts.length>1?'Dialogues to read, hear and practise':'Dialogue to read, hear and practise')),el('p',{class:'muted small',style:'margin:0 0 10px'},'Every line with meaning and word by word'+(ts[0].spoken?', plus how it sounds in fast speech':'')+'. Listen, build the lines and translate.'),el('div',{class:'grid'},ts.map(b=>el('button',{class:'lcard mod',onclick:()=>{S.ttab='read';go('story',{story:b.id})}},el('div',{class:'ic'},b.icon),el('div',{},el('div',{class:'num'},(b.kind||'TEXT').toUpperCase()),el('div',{class:'t'},b.title),el('div',{class:'s',lang:'mn'},b.tt),P.bs&&P.bs[b.id]!=null?el('span',{class:'badge purple',style:'margin-top:6px'},`Best: ${P.bs[b.id]}%`):null)))))})(),
     (m.songs?[]:(m.sections||[])).map(gsection),
     ls.length?el('div',{class:'gsec'},el('h3',{},'Where it appears in the lessons'),el('div',{class:'reflist'},ls.map(l=>el('button',{class:'ref',onclick:()=>go('lesson',{lesson:l.id,tab:'grammar',book:l.book})},`${lessonLabel(l)}: ${l.title}`)))):null,
+    (()=>{const mm=xrModMods(m);return mm.length?el('div',{class:'gsec xref',style:'border-color:#cfe0f5;background:#f6f9fe'},el('h3',{},'📚 Related modules'),el('div',{class:'reflist'},mm.map(xrModBtn))):null})(),
     el('div',{class:'row',style:'margin-top:10px'},el('button',{class:'btn purple',onclick:()=>startModulePractice(m,false)},'Practise this module →'),el('button',{class:'btn ghost',onclick:()=>window.scrollTo({top:0,behavior:'smooth'})},'↑ Back to top')))}
 
 function songBrowser(m){const ids=m.songs.map(x=>x[0]);const cur=ids.includes(S.song)?S.song:null;
