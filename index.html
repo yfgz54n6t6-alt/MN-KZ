@@ -9003,6 +9003,10 @@ function lessonStart(l,kind){const n=kind==='order'?(l.sent||[]).length:Math.cei
     n?el('div',{class:'row'},(kind==='order'&&n>12?[[10,'Start: 10 random sentences →','btn green'],[n,`All ${n} sentences`,'btn ghost']]:[[n,'Start →','btn green']]).map(([cnt,lab,cls])=>el('button',{class:cls,onclick:()=>{const regen=()=>kind==='order'?sample(l.sent,cnt).map(s=>({type:'order',s})):matchRounds(l.vocab).map(p=>({type:'match',pairs:p}));
       startRun({title:`${lessonLabel(l)} · ${info[0]}`,items:regen(),regen,back:()=>go('lesson',{lesson:l.id,tab:kind}),onDone:pct=>{const o=P.l[l.id]=P.l[l.id]||{};o[kind==='order'?'o':'m']=1;const k=kind==='order'?'ob':'mb';o[k]=Math.max(o[k]||0,pct);saveP()},navKey:'home-'+l.book})}},lab))):el('p',{},'Nothing to practise here.'))}
 function matchRounds(vocab,size=5){const v=shuffle(dedupe(vocab));const r=[];for(let i=0;i<v.length;i+=size){let c=v.slice(i,i+size);if(c.length<3&&r.length){r[r.length-1]=r[r.length-1].concat(c)}else r.push(c)}return r}
+/* tests: put look-alike words in the same round (same first letters or same ending), so pairing needs careful reading */
+function matchRoundsSim(vocab,size=5){const v=shuffle(dedupe(vocab));const k=w=>String(w[0]).toLowerCase().replace(/[^\p{L}]/gu,'');const left=v.slice();const r=[];
+  while(left.length){const a=left.shift();const sc=left.map((w,i)=>{const x=k(a),y=k(w);let n=0;while(n<x.length&&x[n]===y[n])n++;let e=0;while(e<x.length&&x[x.length-1-e]===y[y.length-1-e])e++;return[i,n*2+e+Math.random()]});sc.sort((p,q)=>q[1]-p[1]);const pick=sc.slice(0,size-1).map(x=>x[0]).sort((p,q)=>q-p);const g=[a];pick.forEach(i=>g.push(left.splice(i,1)[0]));if(g.length<3&&r.length)r[r.length-1]=r[r.length-1].concat(g);else r.push(shuffle(g))}
+  return r}
 function dedupe(v){const s=new Set(),s2=new Set();return v.filter(w=>{if(s.has(w[0])||s2.has(w[1]))return false;s.add(w[0]);s2.add(w[1]);return true})}
 
 /* ================= Exercise runner ================= */
@@ -9018,7 +9022,7 @@ function nearMiss(src,key,n,avoid,pool){/* key 0 = target language text, 1 = Eng
 let _CW=null;function corpusWords(){if(_CW)return _CW;const st=new Set();sentPool().forEach(s=>s[0].split(/\s+/).forEach(w=>{w=w.replace(/[^\p{L}-]/gu,'');if(w.length>=3)st.add(w)}));return _CW=[...st]}
 function realVariant(w,avoid){const core=w.replace(/[^\p{L}-]/gu,'');if(core.length<4)return null;const lw=core.toLowerCase();const k=Math.max(3,Math.ceil(lw.length*0.6));const pre=lw.slice(0,k);const c=corpusWords().filter(x=>{const lx=x.toLowerCase();return lx!==lw&&lx.startsWith(pre)&&Math.abs(lx.length-lw.length)<=3&&!avoid.has(lx)&&(x[0]===x[0].toLowerCase())===(core[0]===core[0].toLowerCase())});if(!c.length)return null;const v=c[Math.floor(Math.random()*c.length)];return w.replace(core,v)}
 function hardenItem(it){try{it=Object.assign({},it);
-  if(it.type==='mc'&&it.rs){/* translation item: replace the distractors with near-miss sentences */const key=(it.ltr||it.rev)?0:1;const right=it.o[it.a];const ds=nearMiss(it.rs,key,3,new Set([right]));if(ds.length>=3){const o=shuffle([right].concat(ds.map(d=>d[key])));it.o=o;it.a=o.indexOf(right)}return it}
+  if(it.type==='mc'&&it.rs){/* translation item: near-identical distractors (one thing changed) + near-miss sentences */const key=(it.ltr||it.rev)?0:1;const right=it.o[it.a];const ds=key===1?transDistractors(it.rs,1,sentPool()):nearMiss(it.rs,key,3,new Set([right])).map(d=>d[key]);if(ds.length>=3){const o=shuffle([right].concat(ds.slice(0,3)));it.o=o;it.a=o.indexOf(right)}return it}
   if(it.type==='mc'&&Array.isArray(it.o)&&it.o.length<4&&!it.noHarden){const right=String(it.o[it.a]);const avoid=new Set(it.o.map(x=>String(x).toLowerCase()));let add=null;
     /* no made-up letter swaps (сан/сэн): only real options from other questions */
     if(!add){const cy=/[а-яёөүәіңғұқһ]/i.test(right);const pool=(TESTS||[]).flatMap(t=>(t.mc||[]).flatMap(q=>q.o.filter((_,i)=>i!==q.a).map(String))).filter(x=>!avoid.has(x.toLowerCase())&&/[а-яёөүәіңғұқһ]/i.test(x)===cy&&Math.abs(x.split(' ').length-right.split(' ').length)<=1&&/^\d+$/.test(x)===/^\d+$/.test(right));
@@ -9604,14 +9608,14 @@ function blockItems(book,from,to,mcs,cfg){cfg=cfg||{order:true,match:true,mc:tru
   if(cfg.mc)(mcs||[]).forEach(q=>items.push(Object.assign({type:'mc',tb:book,tf:from,tt:to},q)));
   if(cfg.order){const longer=sents.filter(s=>s[0].split(/\s+/).length>=5);sample(longer.length>=8?longer:sents,Math.min(8,sents.length)).forEach(s=>items.push({type:'order',s}))}
   if(cfg.mc&&sents.length>=6)transItems(sents,4,sents).forEach(x=>items.push(x));
-  if(cfg.match)matchRounds(sample(vocab,15)).forEach(p=>items.push({type:'match',pairs:p}));
+  if(cfg.match)matchRoundsSim(sample(vocab,15)).forEach(p=>items.push({type:'match',pairs:p}));
   return shuffle(items)}
 function startBlockTest(t){const regen=()=>blockItems(t.book,t.from,t.to,t.mc);startRun({title:`${BOOKS[t.book].name} · Test ${t.n} (lessons ${t.from}–${t.to})`,items:regen(),regen,navKey:'tests',back:()=>go('home',{book:t.book}),onDone:pct=>{P.t[t.id]=Math.max(P.t[t.id]||0,pct);saveP()}})}
 function mixedItems(c){const pool=[];const books=c.book==='both'?BOOKKEYS:[c.book];
   books.forEach(b=>{const ls=c.book==='both'?lessonsOf(b):lessonsInRange(b,c.from,c.to);
     if(c.inc.order)ls.forEach(l=>(l.sent||[]).forEach(s=>pool.push({type:'order',s})));
     if(c.inc.mc)testsOf(b).filter(t=>c.book==='both'||(t.to>=c.from&&t.from<=c.to)).forEach(t=>t.mc.forEach(q=>pool.push(Object.assign({type:'mc',tb:t.book,tf:t.from,tt:t.to},q))));
-    if(c.inc.match){const v=dedupe(ls.flatMap(l=>l.vocab||[]));matchRounds(sample(v,Math.min(v.length,40))).forEach(p=>pool.push({type:'match',pairs:p}))}});
+    if(c.inc.match){const v=dedupe(ls.flatMap(l=>l.vocab||[]));matchRoundsSim(sample(v,Math.min(v.length,40))).forEach(p=>pool.push({type:'match',pairs:p}))}});
   return sample(pool,c.n)}
 /* ================= Level check (password, result sent by e-mail) ================= */
 const LV_PW='70ff6307';
@@ -10016,7 +10020,37 @@ function ordMcItem(s){if(/!/.test(s[0]))return null;let t;try{t=makeTiles(s[0])}
   const ds=[];[d1,d2,d3].forEach(d=>{if(!ok.has(key(d))&&!ds.some(x=>key(x)===key(d)))ds.push(d)});if(ds.length<2)return null;
   const show=x=>{const w=x.join(' ');return (w.charAt(0).toLocaleUpperCase()+w.slice(1)).replace(/,$/,'')+(t.punct||'.')};
   const o=shuffle([c].concat(ds.slice(0,2)));return{type:'mc',rs:s,q:s[1],o:o.map(show),a:o.indexOf(c),noHarden:true,hint:'All three have the same words. Which word order is right?',kindLabel:'🔀 Which word order is right?'}}
-function transItems(sents,n,pool){pool=pool&&pool.length>=4?pool:sents;return sample(sents,Math.min(n,sents.length)).map(s=>{let ds=[];try{ds=nearMiss(s,1,3,new Set([s[1]]),pool)}catch(e){}if(ds.length<3)ds=shuffle(pool.filter(x=>x[1]!==s[1])).slice(0,3);const o=shuffle([s].concat(ds));return{type:'mc',rs:s,q:s[0],o:o.map(x=>x[1]),a:o.indexOf(s),hint:'What does this sentence mean?',kindLabel:'🌐 Translate the sentence'}})}
+/* ---- near-identical English distractors: the same sentence with ONE thing changed (opposite word, number, person or not) ---- */
+const ENANT=[['softer','harder'],['taller','shorter'],['bigger','smaller'],['older','younger'],['cheaper','more expensive'],['better','worse'],['faster','slower'],['warmer','colder'],['hotter','colder'],['longer','shorter'],['before','after'],['yesterday','tomorrow'],['always','never'],['often','rarely'],['morning','evening'],['open','closed'],['many','few'],['early','late'],['near','far from'],['first','last'],['big','small'],['hot','cold'],['good','bad'],['easy','difficult'],['happy','sad'],['sister','brother'],['mother','father'],['son','daughter'],['husband','wife'],['grandmother','grandfather'],['winter','summer'],['spring','autumn'],['north','south'],['east','west'],['more','less'],['everyone','no one'],['above','below'],['in front of','behind'],['inside','outside'],['clean','dirty'],['full','empty'],['rich','poor'],['quickly','slowly'],['loudly','quietly'],['buy','sell'],['bought','sold'],['arrived','left'],['opened','closed'],['started','finished'],['remember','forget'],['remembered','forgot'],['won','lost'],['Monday','Tuesday'],['Wednesday','Thursday'],['Friday','Saturday'],['Sunday','Monday'],['dog','cat'],['horse','cow'],['sheep','goat'],['tea','coffee'],['milk','water'],['meat','fish'],['school','hospital'],['teacher','doctor'],['brother','sister'],['boy','girl'],['man','woman'],['men','women']];
+const ENNUM=['one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
+function enVariants(en,src){const out=new Set();const w=en;const tryRep=(re,f)=>{const m=w.match(re);if(m){const v=w.replace(re,f);if(v!==w)out.add(v)}};
+  ENANT.forEach(([a,b])=>{[[a,b],[b,a]].forEach(([x,y])=>{const re=new RegExp('\\b'+x.replace(/ /g,'\\s')+'\\b');if(re.test(w))out.add(w.replace(re,m=>m[0]===m[0].toUpperCase()?y[0].toUpperCase()+y.slice(1):y))})});
+  /* swap the two things compared: A is softer than B -> B is softer than A */
+  tryRep(/^(.+?) (is|are|was|were) (\w+er|more \w+|less \w+) than (.+?)([.?!]?)$/,(m,a,v,c,b,p)=>{const A=a[0].toLowerCase()+a.slice(1),B=b[0].toUpperCase()+b.slice(1);return B+' '+v+' '+c+' than '+A+p});
+  /* numbers */
+  const dm=w.match(/\b(\d{1,4})\b/);if(dm){const n=+dm[1];out.add(w.replace(dm[0],String(n+(n%2?1:2))))}
+  ENNUM.forEach((x,i)=>{const re=new RegExp('\\b'+x+'\\b','i');if(re.test(w)&&i<ENNUM.length-1)out.add(w.replace(re,m=>m[0]===m[0].toUpperCase()?ENNUM[i+1][0].toUpperCase()+ENNUM[i+1].slice(1):ENNUM[i+1]))});
+  /* person – only when the sentence itself names the person, so the swap is surely wrong */
+  const S=(src||'').toLowerCase();const has=x=>new RegExp('(^|[^а-яөүәіңғұқ])('+x+')([^а-яөүәіңғұқ]|$)').test(S);
+  if(/^I /.test(w)&&has('би|мен'))out.add(w.replace(/^I /,'You ').replace(/\bmy\b/,'your').replace(/\bam\b/,'are'));
+  if(/^We /.test(w)&&has('бид|біз'))out.add(w.replace(/^We /,'They '));
+  if(/\bmy\b/i.test(w)&&has('миний|менің'))out.add(w.replace(/\bmy\b/,'your').replace(/\bMy\b/,'Your'));
+  if(/\byour\b/i.test(w)&&has('таны|чиний|сенің|сіздің'))out.add(w.replace(/\byour\b/,'my').replace(/\bYour\b/,'My'));
+  /* not / no not */
+  const NEG=[["can['’]t|cannot|can not","can"],["don['’]t|do not","do"],["doesn['’]t|does not","does"],["didn['’]t|did not","did"],["isn['’]t|is not","is"],["aren['’]t|are not","are"],["wasn['’]t|was not","was"],["weren['’]t|were not","were"],["won['’]t|will not","will"],["haven['’]t|have not","have"],["hasn['’]t|has not","has"],["shouldn['’]t|should not","should"],["(['’]m) not","$1"]];
+  let negDone=false;for(const [x,y] of NEG){const re=new RegExp('\\b'+x+'\\b','i');const m=w.match(re);if(m){const rep=y==='$1'?m[1]:(m[0][0]===m[0][0].toUpperCase()?y[0].toUpperCase()+y.slice(1):y);out.add(w.slice(0,m.index)+rep+w.slice(m.index+m[0].length));negDone=true;break}}
+  if(!negDone&&!/^(what|where|when|why|who|how|which)\b/i.test(w)){const m=w.match(/\b(am|is|are|was|were|can|will|has|have|should|must)\b|['’](m|re|s) /);if(m){const at=m.index+m[0].length;const ins=m[1]==='can'?'not':m[1]?' not':'not ';out.add(m[1]==='can'?w.slice(0,m.index)+'cannot'+w.slice(at):w.slice(0,at)+ins+w.slice(at))}}
+  out.delete(en);return [...out].filter(v=>v.length>3)}
+function transDistractors(s,key,pool){const right=s[key];const same=new Set((pool||sentPool()).filter(p=>p[0]===s[0]).map(p=>p[1]));same.add(right);
+  let vs=key===1?shuffle(enVariants(right,s[0])).filter(v=>!same.has(v)):[];const ds=vs.slice(0,2);
+  const need=3-ds.length;let nm=[];try{nm=nearMiss(s,key,need+6,new Set([right].concat(ds)),pool).map(p=>p[key])}catch(e){}
+  /* drop near-paraphrases: a sentence that shares most of its stems with the source could also be a right answer */
+  const stems=t=>new Set(String(t).toLowerCase().split(/[^\p{L}]+/u).filter(x=>x.length>=3).map(x=>x.slice(0,4)));const S0=stems(s[0]);const byT={};(pool||sentPool()).forEach(p=>{byT[p[key]]=p});
+  const ew=t=>new Set(String(t).toLowerCase().split(/[^a-z]+/).filter(x=>x.length>=4));const E0=ew(s[1]);const ov=(A,B)=>{let c=0;B.forEach(z=>{if(A.has(z))c++});return c/Math.max(1,Math.min(A.size,B.size))};
+  nm=nm.filter(x=>{const q=byT[x];if(!q)return true;const m=ov(S0,stems(q[0])),e=ov(E0,ew(q[1]));return m<0.5&&!(e>=0.6&&m>=0.3)});
+  nm.forEach(x=>{if(ds.length<3&&!ds.includes(x)&&!same.has(x))ds.push(x)});
+  if(ds.length<3)shuffle((pool||[]).map(p=>p[key]).filter(x=>x!==right&&!ds.includes(x))).slice(0,3-ds.length).forEach(x=>ds.push(x));return ds}
+function transItems(sents,n,pool){pool=pool&&pool.length>=4?pool:sents;return sample(sents,Math.min(n,sents.length)).map(s=>{const ds=transDistractors(s,1,pool);const o=shuffle([s[1]].concat(ds));return{type:'mc',rs:s,q:s[0],o,a:o.indexOf(s[1]),hint:'What does this sentence mean?',kindLabel:'🌐 Translate the sentence'}})}
 /* the other way round: English -> choose the sentence in the target language (similar-looking options) */
 function revItems(sents,n,pool){pool=pool&&pool.length>=4?pool:sents;return sample(sents,Math.min(n,sents.length)).map(s=>{let ds=[];try{ds=nearMiss(s,0,3,new Set([s[0]]),pool)}catch(e){}if(ds.length<3)ds=shuffle(pool.filter(x=>x[0]!==s[0]&&x[1]!==s[1])).slice(0,3);const o=shuffle([s].concat(ds));return{type:'mc',rs:s,rev:true,ospk:true,q:s[1],o:o.map(x=>x[0]),a:o.indexOf(s),hint:'Which '+LC.lname+' sentence says this?',kindLabel:'🔄 English → '+LC.lname}})}
 /* hear one word, choose its meaning */
