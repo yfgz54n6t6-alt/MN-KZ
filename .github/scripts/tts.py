@@ -7,12 +7,13 @@ from xml.sax.saxutils import escape
 KEY=os.environ.get('AZURE_SPEECH_KEY','').strip(); REGION=os.environ.get('AZURE_SPEECH_REGION','').strip().lower()
 if not KEY or not REGION:
     print('Secrets AZURE_SPEECH_KEY / AZURE_SPEECH_REGION are not set yet – nothing to do.'); sys.exit(0)
-VOICES={'mn':('mn-MN','mn-MN-YesuiNeural'),'kz':('kk-KZ','kk-KZ-AigulNeural')}
+VOICES={'mn':('mn-MN','mn-MN-YesuiNeural'),'kz':('kk-KZ','kk-KZ-AigulNeural'),'th':('th-TH','th-TH-PremwadeeNeural')}
 RATE=os.environ.get('TTS_RATE','-10%')
 URL=f'https://{REGION}.tts.speech.microsoft.com/cognitiveservices/v1'
 DEADLINE=time.time()+float(os.environ.get('TTS_MAX_MINUTES','300'))*60
 def synth(lang,text):
     loc,voice=VOICES[lang]
+    if lang=='th' and 'ครับ' in text: voice='th-TH-NiwatNeural'  # a man says khráp
     ssml=f"<speak version='1.0' xml:lang='{loc}'><voice name='{voice}'><prosody rate='{RATE}'>{escape(text)}</prosody></voice></speak>"
     req=urllib.request.Request(URL,data=ssml.encode('utf-8'),method='POST',headers={'Ocp-Apim-Subscription-Key':KEY,'Content-Type':'application/ssml+xml','X-Microsoft-OutputFormat':'audio-24khz-48kbitrate-mono-mp3','User-Agent':'mn-kz-app'})
     for attempt in range(6):
@@ -33,7 +34,7 @@ def commit(msg):
         if subprocess.run(['git','push','-q']).returncode==0: return
         subprocess.run(['git','pull','-q','--rebase'])
 done_total=0
-for lang in ('mn','kz'):
+for lang in ('mn','kz','th'):
     src=f'audio/texts-{lang}.json'
     if not os.path.exists(src): continue
     items=json.load(open(src,encoding='utf-8')); d=f'audio/{lang}'; os.makedirs(d,exist_ok=True)
