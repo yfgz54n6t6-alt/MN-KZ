@@ -9926,7 +9926,7 @@ function viewChrist(){const CM=MODULES.filter(m=>m.group==='church');const cw=MO
     el('div',{class:'tip',style:'margin-top:18px',html:'📚 <b>Read more:</b> the Bible text in this app is Стандарт монгол орчуулга (MSV) from the Mongolian Union Bible Society – read it at <a href="https://msv.bible/books/" target="_blank" rel="noopener">msv.bible</a>. The older translation Ариун Библи 2019, which many churches use, is free at <a href="https://www.bible.com/mn/bible/1590/JHN.3.%D0%90%D0%912019" target="_blank" rel="noopener">bible.com</a>.'}))}
 /* ================= Bible reading: verse by verse, word by word (MSV) ================= */
 const BRB=[{id:'jhn',mn:'Иохан',en:'John',no:'Johannes',icon:'📖',ch:[51,25,36,54,47,71,53,59,41,42,57,50,38,31,27,33,26,40,42,31,25]},{id:'1jn',mn:'1 Иохан',en:'1 John',no:'1. Johannes',icon:'✉️',ch:[10,29,24,21,21]},{id:'php',mn:'Филиппой',en:'Philippians',no:'Filipperne',icon:'✉️',ch:[30,30,21,23]}];
-const BRD={},BRL={};let BREN=null,BRENL=0,BRPLAY=null;const BRV='2';
+const BRD={},BRL={};let BREN=null,BRENL=0,BRPLAY=null;const BRV='3';
 function brLang(){return P.brl==='en'?'en':'no'}
 function brLoad(id){if(BRD[id]||BRL[id]===1)return;BRL[id]=1;fetch(audioBase()+'bible/'+id+'.json?v='+BRV).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{BRD[id]=d;BRL[id]=0;if(S.view==='bread')render()}).catch(()=>{BRL[id]=2;if(S.view==='bread')render()})}
 function brLoadEn(){if(BREN||BRENL===1)return;BRENL=1;fetch(audioBase()+'bible/gloss-en.json?v='+BRV).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{BREN=d;BRENL=0;if(S.view==='bread')render()}).catch(()=>{BRENL=2})}
@@ -9956,7 +9956,7 @@ function viewBRead(){brStop();const b=BRB.find(x=>x.id===S.bbook);const L=brLang
     L==='en'&&!BREN?el('p',{class:'muted small'},'Loading English word meanings …'):null,
     vs.map(verse),
     el('div',{class:'row',style:'margin:18px 0 8px;gap:10px;flex-wrap:wrap'},el('button',{class:'btn '+(done?'ghost':'green'),onclick:()=>{P.br=P.br||{};if(done)delete P.br[b.id+'-'+ch];else P.br[b.id+'-'+ch]=1;saveP();render()}},done?'✓ Read – undo':'Mark the chapter as read')),nav(),
-    el('p',{class:'muted small',style:'margin-top:14px'},'Mongolian text: Стандарт монгол орчуулга (MSV), Mongolian Union Bible Society – used with permission. English translation at the bottom: World English Bible (public domain); it follows the Greek text, so the wording can differ a little from the Mongolian. The English word meanings are literal helps made from the Norwegian word list, and the language notes are in Norwegian.'))}
+    el('p',{class:'muted small',style:'margin-top:14px'},'Mongolian text: Стандарт монгол орчуулга (MSV), Mongolian Union Bible Society – used with permission. Norwegian translation at the bottom: made for this app directly from the Mongolian text, so it follows MSV closely (it is a study help, not a published Bible translation). English translation at the bottom: World English Bible (public domain); it follows the Greek text, so the wording can differ a little from the Mongolian. The English word meanings are literal helps made from the Norwegian word list, and the language notes are in Norwegian.'))}
 /* ================= Kids module (English or Norwegian ↔ Mongolian/Kazakh) ================= */
 let KL=(()=>{try{return localStorage.getItem('kids-ui')||'en'}catch(e){return 'en'}})();
 function setKL(v){KL=v;try{localStorage.setItem('kids-ui',v)}catch(e){}render()}
