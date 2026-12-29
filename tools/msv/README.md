@@ -7,4 +7,4 @@ Fetched through Chrome (page msv.bible/books/) with pdf.js 4.0.379 from cdnjs:
 - strip " * " glossary marks, the page header line (top y), "(נ - …)" acrostic labels in Ps 119, and the trailing
   "Mongolian Union Bible Society Mongolian Standard Version" on the last verse of a book.
 NLM has a cooperation agreement with MUBS (confirmed by Jostein 2026-12-29). NT books are drafts on the site.
-Done so far: ch-v-love (pilot).
+Done: all six verse modules (ch-v-*), MSV wording added to ch-prayer. To do: Bible-language modules (ch-biblegram, ch-bg-*), 20 Bible stories (bs01-bs20), devotions quoting verses.
