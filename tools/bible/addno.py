@@ -1,6 +1,6 @@
 import json,os,re,sys
 tot=0
-for k in ['jhn','1jn','php']:
+for k in ['jhn','1jn','php','mrk','heb','1th']:
     f='no/%s.txt'%k
     if not os.path.exists(f):continue
     M={}
