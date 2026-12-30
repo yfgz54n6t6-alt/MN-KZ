@@ -1,12 +1,13 @@
 import pymupdf,json,re,sys,collections
 def parse(path):
-    d=pymupdf.open(path);L=[]
+    d=pymupdf.open(path);L=[];BUL=set()
     for pi,p in enumerate(d):
         for b in p.get_text('dict')['blocks']:
             for l in b.get('lines',[]):
                 for s in l['spans']:
                     t=s['text']
-                    if not t.strip() or t.strip()=='•':continue
+                    if not t.strip():continue
+                    if t.strip()=='•':BUL.add((pi,round(s['bbox'][1])));continue
                     x0,y0,x1,y1=s['bbox'];L.append(dict(p=pi,x=(x0+x1)/2,x0=x0,y=round(y0),sz=round(s['size'],1),f=s['font'],t=t))
     L.sort(key=lambda s:(s['p'],s['y'],s['x0']))
     fonts=collections.Counter((s['sz'],s['f']) for s in L);print(fonts.most_common(12),file=sys.stderr)
@@ -41,8 +42,9 @@ def parse(path):
         if mode=='fl':cur['fl']+=(' ' if cur['fl'] else '')+t.strip();continue
         if mode=='notes':
             if s['x0']<50 and not t.startswith(' '):pass
-            if abs(s['x0']-53)<3 and (not cur['n'] or cur['_ny']!=s['y']) and cur.get('_nb',True):cur['n'].append(t.strip())
-            else:cur['n'][-1]+=' '+t.strip() if cur['n'] else ''
+            if cur.get('_ny')!=s['y'] and any((s['p'],s['y']+k) in BUL for k in range(-4,5)):cur['n'].append(t.strip())
+            elif cur['n']:cur['n'][-1]+=' '+t.strip()
+            else:cur['n'].append(t.strip())
             cur['_ny']=s['y'];continue
         print('unhandled',cur['c'],cur['v'],mode,sz,f,repr(t[:40]),file=sys.stderr)
     for v in verses:
